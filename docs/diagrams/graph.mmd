@@ -1,0 +1,10 @@
+flowchart TB
+    CU["Customer"] -->|"PLACED"| OR["Order"]
+    OR -->|"CONTAINS<br/>qty, unit_price"| PR["Product"]
+    PR -->|"IN_CATEGORY"| CA["Category"]
+    CA -->|"CHILD_OF"| CA
+    CU -->|"REVIEWED<br/>rating"| PR
+    PR <-->|"BOUGHT_WITH<br/>count ≥ 2"| PR
+
+    style PR fill:#eef2ff,stroke:#4f46e5
+    style OR fill:#f8fafc,stroke:#64748b

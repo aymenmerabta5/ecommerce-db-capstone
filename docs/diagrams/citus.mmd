@@ -1,0 +1,8 @@
+flowchart TB
+    CO["coordinator :5434"]
+    CO --> W1["worker 1<br/>4 order shards"]
+    CO --> W2["worker 2<br/>4 order shards"]
+    CO --> W3["worker 3<br/>4 order shards"]
+    REF["customer<br/>reference table"] --- W1
+    REF --- W2
+    REF --- W3
