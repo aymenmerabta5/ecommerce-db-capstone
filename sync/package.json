@@ -1,0 +1,21 @@
+{
+  "name": "ecom-sync",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Incremental Postgres -> Neo4j projection for the e-commerce capstone",
+  "scripts": {
+    "start": "bun src/main.ts",
+    "bootstrap": "bun src/bootstrap-only.ts",
+    "rebuild": "bun src/rebuild.ts",
+    "check": "bun check"
+  },
+  "dependencies": {
+    "neo4j-driver": "^6.3.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1"
+  }
+}
