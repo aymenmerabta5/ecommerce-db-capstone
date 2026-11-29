@@ -1,0 +1,137 @@
+﻿--- row counts
+ table_name |  count  
+------------+---------
+ customer   |   10000
+ order_item | 2912374
+ orders     | 1000001
+ payment    |  200000
+ product    |  100000
+ review     |  299954
+(6 rows)
+
+--- checkout as app_write (RLS session GUC set to customer 42)
+SET
+SET
+ p_order_id 
+------------
+    1000004
+(1 row)
+
+RESET
+--- the new order, its lines, cached total vs recomputed total
+ order_id | customer_id | status |  total  | recomputed | total_ok 
+----------+-------------+--------+---------+------------+----------
+  1000004 |          42 | paid   | 2011.59 |    2011.59 | t
+(1 row)
+
+ order_id | product_id | qty | unit_price 
+----------+------------+-----+------------
+  1000004 |          1 |   2 |     806.21
+  1000004 |          2 |   1 |     399.17
+(2 rows)
+
+--- trigger audit rows from that checkout
+ movement_id | product_id | delta | reason | order_id 
+-------------+------------+-------+--------+----------
+           6 |          2 |    -1 | sale   |  1000004
+           5 |          1 |    -2 | sale   |  1000004
+           2 |          2 |    -1 | sale   |  1000001
+           1 |          1 |    -2 | sale   |  1000001
+(4 rows)
+
+--- inheritance: one logical payment table, two physical child tables
+  method  | count  
+----------+--------
+ card     | 150000
+ transfer |  50000
+(2 rows)
+
+     child     | count  
+---------------+--------
+ bank_transfer |  50000
+ card_payment  | 150000
+(2 rows)
+
+--- RLS: app_read with no customer GUC sees nothing
+SET
+SET
+ visible_without_guc 
+---------------------
+                   0
+(1 row)
+
+--- RLS: app_read as customer 42 sees only customer 42
+SET
+ visible_as_42 
+---------------
+           106
+(1 row)
+
+ other_customers_visible 
+-------------------------
+                       0
+(1 row)
+
+ lines_visible 
+---------------
+           307
+(1 row)
+
+ summary_visible 
+-----------------
+             106
+(1 row)
+
+RESET
+--- expected line count for customer 42 (owner view, no RLS)
+ expected_lines 
+----------------
+            307
+(1 row)
+
+--- RLS: settlement tables are not exposed to app_read
+SET
+DO
+docker : psql:/sql/08_smoke_test.sql:77: NOTICE:  shop.payment correctly denied to app_read
+At line:1 char:41
++ ... _check.sql; docker compose exec -T postgres psql -U postgres -d ecomm ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:/sql/08_sm...ied to app_read:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+RESET
+--- admin bypasses RLS
+SET
+ visible_as_admin 
+------------------
+          1000002
+(1 row)
+
+RESET
+--- views and materialized view
+ order_id | customer_id |   full_name    |  status   |          ordered_at           |  total  | line_count | units 
+----------+-------------+----------------+-----------+-------------------------------+---------+------------+-------
+  1000004 |          42 | Yacine Bouzid  | paid      | 2026-11-27 17:16:10.578834+00 | 2011.59 |          2 |     3
+  1000001 |          42 | Yacine Bouzid  | paid      | 2026-11-27 17:08:58.275569+00 | 2011.59 |          2 |     3
+  1000000 |        2623 | Nadia Mansouri | delivered | 2025-05-21 05:17:51.214184+00 | 3169.20 |          3 |     6
+(3 rows)
+
+ product_id |    sku     |       name        | category  | price  |       tags        | qty_on_hand 
+------------+------------+-------------------+-----------+--------+-------------------+-------------
+          1 | SKU-000001 | Nova Keyboard Max | Computers | 806.21 | {bluetooth,audio} |        1972
+(1 row)
+
+ matview_products 
+------------------
+            98935
+(1 row)
+
+ product_id |    sku     | units_sold |  revenue   
+------------+------------+------------+------------
+       2086 | SKU-002086 |       3495 | 3442609.95
+       1468 | SKU-001468 |       3451 | 3387501.60
+       1756 | SKU-001756 |       3401 | 3379709.74
+       1390 | SKU-001390 |       3417 | 3372749.85
+       1420 | SKU-001420 |       3442 | 3358634.76
+(5 rows)
+

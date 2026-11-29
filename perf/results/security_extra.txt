@@ -1,0 +1,79 @@
+--- app_read, no customer GUC
+SET
+SET
+ customers 
+-----------
+         0
+(1 row)
+
+ orders 
+--------
+      0
+(1 row)
+
+ lines 
+-------
+     0
+(1 row)
+
+ summary 
+---------
+       0
+(1 row)
+
+--- app_read as customer 42
+SET
+ customers 
+-----------
+         1
+(1 row)
+
+ orders 
+--------
+    106
+(1 row)
+
+ lines 
+-------
+   307
+(1 row)
+
+ summary 
+---------
+     106
+(1 row)
+
+--- app_read cannot read stock_movement
+DO
+psql:/sql/tmp_security_check.sql:22: NOTICE:  stock_movement correctly denied to app_read
+RESET
+--- admin
+SET
+ customers 
+-----------
+     10000
+(1 row)
+
+ orders  
+---------
+ 1000002
+(1 row)
+
+RESET
+--- app_write can only check out its own customer (rolled back)
+BEGIN
+SET
+SET
+ p_order_id 
+------------
+    1000007
+(1 row)
+
+ROLLBACK
+--- app_write cannot check out another customer
+BEGIN
+SET
+SET
+psql:/sql/tmp_security_check.sql:47: NOTICE:  cross-customer checkout correctly rejected
+DO
+ROLLBACK
