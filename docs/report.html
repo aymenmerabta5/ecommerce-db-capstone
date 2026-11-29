@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>E-commerce at 12,737 transactions per second</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 15mm 15mm; }
+  @page landscape { size: A4 landscape; margin: 11mm 12mm 11mm 12mm; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.1pt; line-height: 1.40; color: #1e293b; margin: 0;
+  }
+  p { margin: 0 0 2.0mm; text-align: justify; hyphens: auto; }
+  h1, h2, h3 { font-family: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif; }
+  h2 {
+    font-size: 15.5pt; color: #1e1b4b; margin: 6.0mm 0 2.3mm;
+    padding-bottom: 1.4mm; border-bottom: 2px solid #e0e7ff;
+    break-after: avoid;
+  }
+  h3 { font-size: 11.2pt; color: #312e81; margin: 4.2mm 0 1.4mm; break-after: avoid; }
+  strong { color: #0f172a; }
+  a { color: #4338ca; text-decoration: none; }
+  ul, ol { margin: 0 0 2.4mm 5mm; padding: 0; }
+  li { margin-bottom: 1.1mm; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.7pt;
+    background: #f1f5f9; color: #0f172a; padding: 0.25mm 1mm; border-radius: 1.5px;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 3mm 3.5mm; border-radius: 1.5mm;
+    font-size: 8.3pt; line-height: 1.38; overflow: hidden; break-inside: avoid;
+    margin: 2mm 0 3mm;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 8.5pt;
+    margin: 2mm 0 4mm; break-inside: auto;
+  }
+  tr { break-inside: avoid; }
+  th {
+    background: #eef2ff; color: #1e1b4b; text-align: left;
+    padding: 1.5mm 1.8mm; border-bottom: 1px solid #c7d2fe; font-weight: 600;
+  }
+  td { padding: 1.3mm 1.8mm; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  figure { margin: 2.5mm 0 4mm; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.3pt; color: #64748b; margin-top: 1.4mm; text-align: center; line-height: 1.35; }
+  .landscape { page: landscape; }
+  .pagebreak { break-after: page; }
+
+  .cover { padding-top: 4mm; }
+  .cover-kicker {
+    font-size: 8.5pt; letter-spacing: 0.18em; text-transform: uppercase;
+    color: #4f46e5; font-weight: 600;
+  }
+  .cover h1 {
+    font-size: 33pt; line-height: 1.04; margin: 7mm 0 5mm;
+    color: #0f172a; letter-spacing: -0.025em; max-width: 165mm;
+  }
+  .cover-sub { font-size: 12.5pt; line-height: 1.45; color: #334155; max-width: 150mm; }
+  .cover-meta {
+    margin-top: 9mm; font-size: 9.5pt; color: #475569;
+    border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+    padding: 3mm 0;
+  }
+  .cover-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3.5mm; margin-top: 11mm; }
+  .cover-stats > div { border-left: 3px solid #4f46e5; padding-left: 3mm; }
+  .stat { display: block; font-size: 17pt; font-weight: 700; color: #1e1b4b; letter-spacing: -0.02em; }
+  .label { display: block; font-size: 7.4pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 1mm; }
+  .cover-foot { margin-top: 11mm; font-size: 8.8pt; color: #64748b; line-height: 1.55; max-width: 160mm; }
+  .cover-toc { margin-top: 9mm; border-top: 1px solid #e2e8f0; padding-top: 4mm; }
+  .toc-title { font-size: 7.8pt; letter-spacing: 0.16em; text-transform: uppercase; color: #4f46e5; font-weight: 600; margin-bottom: 2mm; }
+  .toc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; font-size: 8.7pt; color: #334155; line-height: 1.8; }
+
+  .toc { font-size: 9.4pt; }
+  .toc div { border-bottom: 1px dotted #cbd5e1; padding: 1.4mm 0; }
+  .toc span { float: right; color: #64748b; }
+</style></head><body><div class="cover"><div class="cover-kicker">Polyglot Persistence Capstone · Database Systems</div><h1>E-commerce at 12,737 transactions per second</h1><div class="cover-sub">A PostgreSQL object-relational core, a Neo4j recommendation graph,
+and a measured Citus distribution study — with every number traceable to a script.</div><div class="cover-meta">
+PostgreSQL 17.12 &nbsp;·&nbsp; Neo4j 2026.10.2 &nbsp;·&nbsp; Citus 14.2 &nbsp;·&nbsp; Docker Compose
+</div><div class="cover-stats">
+<div><span class="stat">1,000,000</span><span class="label">seeded orders</span></div>
+<div><span class="stat">2,912,372</span><span class="label">order lines</span></div>
+<div><span class="stat">12,737</span><span class="label">durable tps, 60 s</span></div>
+<div><span class="stat">8.87 ms</span><span class="label">p99 latency</span></div>
+<div><span class="stat">0</span><span class="label">oversells · deadlocks</span></div>
+</div><div class="cover-foot">
+Database-only deliverable: no API, no frontend, no ORM. The application is SQL,
+PL/pgSQL and Cypher; the roles <code>app_read</code>, <code>app_write</code> and
+<code>admin</code> show how a real service would connect.
+</div><div class="cover-toc">
+<div class="toc-title">Contents</div>
+<div class="toc-cols">
+<div>Abstract<br>1. Domain and scope<br>2. Architecture<br>3. Data model<br>4. Business logic and the critical operation<br>5. Security model</div>
+<div>6. Performance study<br>7. Neo4j: the recommendation graph<br>8. Citus: single node vs distributed<br>9. Reflection<br>10. Reproduction<br>Appendix A · Defense questions</div>
+</div>
+</div></div><div class="pagebreak"></div><h2>Abstract</h2>
+<p>This project builds an e-commerce marketplace on three engines, each chosen for a
+different access pattern. <strong>PostgreSQL 17.12</strong> is the system of record: nine tables
+in third normal form, a composite address type, an array of tags, an inheritance
+hierarchy for payments, three functions, an audit trigger and the checkout
+procedure. <strong>Neo4j 2026.10.2</strong> holds a derived co-purchase graph built from the
+first 20,000 orders; it answers multi-hop recommendation and hierarchy queries that
+would need a recursive CTE per hop in SQL. <strong>Citus 14.2</strong> distributes a copy of the
+same one million orders by <code>customer_id</code> and is measured against the single node.</p>
+<p>The critical operation is checkout. It is one transaction: validate and price the
+basket, insert the order once with its final total, decrement each stock row with a
+single conditional <code>UPDATE</code>, and insert all lines with one set-based statement.
+The conditional update fuses the stock check and the row lock, so two concurrent
+buyers of the last unit cannot both succeed; items are processed in <code>product_id</code>
+order, so baskets that share products cannot form a deadlock cycle. The naive
+read-then-write version is included and demonstrably oversells.</p>
+<p>On a clean one-million-order build, checkout sustains <strong>12,737 transactions per
+second for 60 seconds with <code>synchronous_commit=on</code></strong>, zero failed transactions,
+3.891 ms mean and <strong>p99 = 8.87 ms</strong>. The three studied queries improve by <strong>164×</strong>,
+<strong>2.75×</strong> and <strong>190×</strong>; the graph queries drop from 135,047 to <strong>78 dbHits</strong> for ten
+returned rows; the distributed revenue query improves <strong>1.77×</strong>. The measured
+ceiling is the virtual disk at <strong>24.2 MB/s</strong>, not the schema — a limit stated
+wherever it could otherwise be over-read.</p>
+<h2>1. Domain and scope</h2>
+<p>The domain is a marketplace with four workloads that pull in different directions:</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Shape</th>
+<th>Natural engine</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Checkout</td>
+<td>short write transaction, contended stock row, strict atomicity</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>Order history / sales analysis</td>
+<td>joins, range scans, aggregates over millions of rows</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>&quot;Customers who bought this also bought…&quot;</td>
+<td>weighted multi-hop traversal, variable depth</td>
+<td>Neo4j</td>
+</tr>
+<tr>
+<td>Distribution experiment</td>
+<td>shard a hot table, co-locate a dimension, compare plans</td>
+<td>Citus</td>
+</tr>
+</tbody></table>
+<p>The deliverable is deliberately <strong>database-only</strong>. Every rule lives in the database:
+constraints, the checkout procedure, the audit trigger, row-level security and the
+read models. There is no application layer that could hide a race or a missing
+predicate, and every claim in this report can be reproduced with <code>psql</code>, <code>pgbench</code>
+or <code>cypher-shell</code>.</p>
+<h3>1.1 Requirements map</h3>
+<table>
+<thead>
+<tr>
+<th>Brief requirement</th>
+<th>Implementation</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>≥ 6 tables in 3NF</td>
+<td>9 tables + 2 inheritance children</td>
+<td><code>sql/01_schema.sql</code></td>
+</tr>
+<tr>
+<td>Composite type</td>
+<td><code>shop.address_t</code> on <code>customer</code> and <code>orders</code></td>
+<td>§3.2</td>
+</tr>
+<tr>
+<td>Array column</td>
+<td><code>product.tags text[]</code>, GIN-indexed</td>
+<td>§3.2, §6.2</td>
+</tr>
+<tr>
+<td>Inheritance</td>
+<td><code>payment</code> → <code>card_payment</code> / <code>bank_transfer</code></td>
+<td>§3.3</td>
+</tr>
+<tr>
+<td>≥ 2 functions, trigger, procedure</td>
+<td>3 functions, <code>trg_inventory_audit</code>, 2 procedures</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>Transaction-safe operation</td>
+<td><code>sp_place_order</code>: order + lines + stock + audit</td>
+<td>§4.3, §4.4</td>
+</tr>
+<tr>
+<td>View + materialized view</td>
+<td><code>v_order_summary</code>, <code>v_product_catalog</code>, <code>mv_product_sales</code></td>
+<td>§4.6</td>
+</tr>
+<tr>
+<td>3 roles + RLS</td>
+<td><code>app_read</code>, <code>app_write</code>, <code>admin</code>; policies on 3 tables</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>NoSQL native model + ≥ 5 queries</td>
+<td>4 labels, 6 relationship types, 7 Cypher queries</td>
+<td>§7</td>
+</tr>
+<tr>
+<td>3 EXPLAIN before/after incl. GIN</td>
+<td>Q1, Q2 (GIN), Q3</td>
+<td>§6.2</td>
+</tr>
+<tr>
+<td>Index trade-off</td>
+<td>write amplification vs 190× read gain</td>
+<td>§6.3</td>
+</tr>
+<tr>
+<td>Clean rebuild + README</td>
+<td><code>docker compose down -v</code> + <code>scripts/load.ps1</code></td>
+<td>§10</td>
+</tr>
+</tbody></table>
+<h2>2. Architecture</h2>
+<figure>
+<img src="diagrams/architecture.svg" style="width:100%">
+<figcaption>Figure 1 — PostgreSQL is the system of record; Neo4j and Citus consume derived copies. There are no dual writes.</figcaption>
+</figure><p>The important architectural decision is that <strong>only PostgreSQL is authoritative</strong>.
+Neo4j is a projection that starts from the first 20,000 orders and then follows the
+change log; <code>scripts/neo4j.ps1</code> starts Neo4j and the sync relay and waits for the
+projection. Citus is a copy of the seeded one million orders, loaded by
+<code>scripts/citus.ps1</code>. Neither receives writes from the checkout path. That removes
+the usual polyglot problem — distributed transactions and dual-write consistency —
+from the design. If the graph is lost, it is rebuilt; if the Citus copy is stale, it
+is reloaded. The price is that the graph is a slice, not a live replica of all 1M
+orders, and the report says so.</p>
+<p>Ports are explicit because a local PostgreSQL already owns 5432: the core listens on
+<strong>5433</strong>, the Citus coordinator on <strong>5434</strong>, Neo4j on 7474/7687. The Citus profile is
+opt-in (<code>docker compose --profile citus up -d</code>) so four extra instances do not
+compete for the same 12 cores and the same disk during the single-node study. That
+was not theoretical: leaving Citus up after its load produced a 4,987 tps run,
+because its checkpoint was still flushing to the shared virtual disk.</p>
+<div class="landscape"><h2>3. Data model</h2><figure>
+<img src="diagrams/er.svg" style="max-height:158mm;max-width:250mm">
+<figcaption>Figure 2 — Entity-relationship model. The full column list, checks and indexes are in <code>sql/01_schema.sql</code>.</figcaption>
+</figure></div><h3>3.1 Third normal form, with two deliberate object-relational exceptions</h3>
+<p>Every entity has one table, every fact is stored once, and every relationship is a
+foreign key. Customer attributes are not repeated on orders; product attributes are
+not repeated on order lines; an order line stores the price <strong>at the time of sale</strong>,
+which is a fact about the sale, not a copy of the current catalog price.</p>
+<p>Two features are intentional denormalisation required by the brief:</p>
+<ul>
+<li><strong><code>address_t</code> composite</strong> on <code>customer</code> and <code>orders</code>. An address has no identity
+of its own and is always read with its owner. On the order it is a <em>snapshot</em>: if
+the customer moves, the historical order still ships to the address that was
+valid when it was placed.</li>
+<li><strong><code>product.tags text[]</code></strong>. Tags are a small multi-valued attribute with no
+attributes of their own. A junction table would add a join and a table for values
+that are always read with the product; the array also gives the required GIN
+index and a genuine <code>@&gt;</code> predicate. A <code>CHECK (cardinality(tags) &lt;= 20)</code> bounds it.</li>
+</ul>
+<p><code>orders.total</code> is a third, smaller redundancy: a cached aggregate of
+<code>qty × unit_price</code>. It is functionally dependent on the order key, so it does not
+violate 3NF formally, but it is derivable. It is safe because <strong>exactly one code
+path writes it</strong> (<code>sp_place_order</code>), and <code>fn_order_total(order_id)</code> recomputes it for
+audit; the smoke test asserts <code>total = fn_order_total(order_id)</code>.</p>
+<h3>3.2 The hot row is its own table</h3>
+<p><code>inventory(product_id, qty_on_hand, updated_at)</code> exists separately from <code>product</code>
+for one reason: stock is the only row updated in place on every checkout. Putting
+<code>qty_on_hand</code> on <code>product</code> would rewrite a wide row (name, tags, JSONB, price) and
+its indexes on every sale. The narrow table also gets its own <code>fillfactor</code> and
+autovacuum policy (§6.5), which is where the 100% HOT-update result comes from.
+<code>CHECK (qty_on_hand &gt;= 0)</code> is the last line of defence; the conditional <code>UPDATE</code> is
+the first.</p>
+<h3>3.3 Inheritance for payments</h3>
+<p><code>payment</code> holds the shared columns (<code>order_id</code>, <code>amount</code>, <code>paid_at</code>, <code>method</code>);
+<code>card_payment</code> adds last-4, brand and auth code; <code>bank_transfer</code> adds IBAN and bank
+name. A query on <code>payment</code> sees every method once, which is the point of the
+hierarchy. Each child has a <code>CHECK</code> forcing the matching <code>method</code>, and the seed
+inserts into the children only.</p>
+<p>The honest caveat: <strong>PostgreSQL inheritance does not propagate primary keys,
+unique constraints or indexes to children.</strong> <code>payment_pkey</code> exists on the parent,
+not on <code>card_payment</code> or <code>bank_transfer</code>; global uniqueness of <code>payment_id</code> is
+guaranteed by the parent sequence and by inserting into exactly one child. A
+production design would add a unique index per child (cheap) or use a single table
+with a type discriminator. This is a property of the feature, not a bug in the
+schema, and it is exactly the kind of trade-off the report is supposed to expose.</p>
+<h3>3.4 Constraints as executable business rules</h3>
+<p>Email regex and name length on <code>customer</code>; <code>price &gt;= 0</code>, unique SKU and at most 20
+tags on <code>product</code>; <code>qty BETWEEN 1 AND 1000</code> and <code>unit_price &gt;= 0</code> on <code>order_item</code>;
+<code>rating BETWEEN 1 AND 5</code> and one review per product/customer; status, method and
+movement-reason enums; <code>delta &lt;&gt; 0</code>; <code>parent_id &lt;&gt; category_id</code>; <code>total &gt;= 0</code>;
+<code>qty_on_hand &gt;= 0</code>. They are simple scalar checks, evaluated per write; the measured
+checkout still sustains 12.7k tps with all of them enabled.</p>
+<h2>4. Business logic and the critical operation</h2>
+<h3>4.1 Functions and the audit trigger</h3>
+<p>Three <code>STABLE</code>, SQL-language functions keep derived values in one place:
+<code>fn_order_total(bigint)</code>, <code>fn_available_stock(int)</code> and <code>fn_customer_ltv(bigint)</code>.
+SQL functions (rather than PL/pgSQL) let the planner inline them.</p>
+<p><code>trg_inventory_audit</code> is a <code>BEFORE UPDATE OF qty_on_hand</code> row trigger. It returns
+early when the value did not change, so only real movements are audited; otherwise
+it inserts <code>(product_id, delta, reason, order_id)</code> into <code>stock_movement</code>, sets
+<code>updated_at</code>, and returns the row. The order id comes from the transaction-local GUC
+<code>app.order_id</code>, set by the checkout procedure — the id does not exist until the order
+is inserted, so it cannot be a trigger argument.</p>
+<h3>4.2 The checkout shape</h3>
+<p>The first version inserted the order as <code>pending</code>, inserted lines one by one, then
+updated the total. That is three write phases and N+1 statements per basket. The
+final procedure has four phases:</p>
+<ol>
+<li><strong>Validate and price</strong> every distinct product once, in <code>product_id</code> order,
+accumulating the total in memory.</li>
+<li><strong>Insert the order once</strong>, with status <code>paid</code> and the final total, <code>RETURNING order_id</code>. There is no later <code>UPDATE</code>.</li>
+<li><strong>Tag the transaction</strong> with <code>set_config(&#39;app.order_id&#39;, id, true)</code> and decrement
+each stock row with one conditional <code>UPDATE</code>, still in <code>product_id</code> order.</li>
+<li><strong>Insert all lines with one statement</strong>, unnesting three parallel arrays.</li>
+</ol>
+<p>The result is one order insert, one line insert, and one stock update per distinct
+product — the minimum write count for an atomic checkout.</p>
+<h3>4.3 Why it cannot oversell</h3>
+<pre><code class="language-sql">UPDATE shop.inventory
+   SET qty_on_hand = qty_on_hand - v_item.qty
+ WHERE product_id = v_item.product_id
+   AND qty_on_hand &gt;= v_item.qty;
+IF NOT FOUND THEN
+    RAISE EXCEPTION &#39;insufficient stock for product %&#39;, v_item.product_id;
+END IF;
+</code></pre>
+<p>The stock check and the row lock are <strong>one statement</strong>, so there is no window
+between reading the quantity and writing it. Under <code>READ COMMITTED</code>, a second writer
+blocks on the row lock; when the first commits, PostgreSQL re-evaluates the <code>WHERE</code>
+clause against the new row version (EvalPlanQual). If stock is now below the
+requested quantity, the update affects zero rows, <code>FOUND</code> is false, and the
+exception rolls the whole transaction back. The <code>CHECK (qty_on_hand &gt;= 0)</code> would
+also catch a logic error, but it should never be reached.</p>
+<p>The isolation level is <code>READ COMMITTED</code>, not <code>SERIALIZABLE</code>. The only shared mutable
+row in checkout is the inventory row; the conditional update serialises exactly the
+writers that contend for it. <code>SERIALIZABLE</code> would abort unrelated transactions and
+force retry loops for no additional safety here.</p>
+<h3>4.4 Why it cannot deadlock</h3>
+<p>Two baskets that share products can acquire row locks in opposite orders: basket A
+locks product 1 then 2, basket B locks 2 then 1. That is a cycle. The procedure
+processes items in ascending <code>product_id</code> in both passes, and pass 1 groups
+duplicate products, so each product is locked exactly once and every transaction
+acquires locks in the same global order. The measured result is <strong>0 deadlocks in
+1.15 million checkouts</strong>.</p>
+<h3>4.5 Atomicity, proved by the naive version</h3>
+<p><code>scripts/concurrency.ps1</code> runs two concurrent checkouts against a product with
+<strong>stock = 1</strong>. The naive procedure reads the quantity, decides, then updates; the
+fixed one uses the conditional update.</p>
+<table>
+<thead>
+<tr>
+<th>Implementation</th>
+<th align="right">Orders</th>
+<th align="right">Units sold</th>
+<th align="right">Stock after</th>
+<th align="right">Audit delta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>naive read-then-write</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right"><strong>−1 (oversold)</strong></td>
+</tr>
+<tr>
+<td>conditional <code>UPDATE</code></td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">−1 (correct)</td>
+</tr>
+</tbody></table>
+<p>The fixed version&#39;s second client receives
+<code>ERROR: insufficient stock for product 1</code>; its transaction rolls back, so no order,
+no line, no stock change and no audit row survive. Full output:
+<code>perf/results/concurrency.txt</code>.</p>
+<figure>
+<img src="diagrams/checkout.svg" style="width:100%">
+<figcaption>Figure 3 — Checkout sequence. The order is inserted before the stock decrement; any failure rolls back the order, its lines, the stock changes and the audit rows together.</figcaption>
+</figure><h3>4.6 Read models</h3>
+<p><code>v_order_summary</code> joins order, customer and line aggregates; <code>v_product_catalog</code>
+joins product, category and stock. <code>mv_product_sales</code> precomputes units and revenue
+per product over three million lines and has a unique index on <code>product_id</code>, so
+<code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code> is possible; <code>fn_refresh_sales()</code> wraps it.
+The matview is explicitly allowed to be stale — the seed and the demo refresh it,
+rather than pretending it is real-time. <code>v_order_summary</code> is <code>security_invoker</code>, for
+the reason in §5.3.</p>
+<h2>5. Security model</h2>
+<h3>5.1 Three roles, least privilege</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can do</th>
+<th>Cannot do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_read</code></td>
+<td>SELECT catalog, inventory, own customer row, own orders/lines</td>
+<td>read other customers, payments, stock movements</td>
+</tr>
+<tr>
+<td><code>app_write</code></td>
+<td>the above plus INSERT orders/lines, UPDATE inventory, INSERT movements and payments, EXECUTE checkout</td>
+<td>UPDATE orders/lines, ALTER schema, bypass RLS</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>everything, <code>BYPASSRLS</code></td>
+<td>— (operations only)</td>
+</tr>
+</tbody></table>
+<p>All three are <code>NOLOGIN</code>; a deployment grants them to real login roles. <code>GRANT USAGE ON SCHEMA shop</code> is explicit. <code>app_write</code> has <strong>INSERT only</strong> on <code>orders</code> and
+<code>order_item</code>: the checkout never updates them, so the privilege was revoked. Execute
+is revoked from <code>PUBLIC</code> on every routine, and default privileges do the same for
+future routines — otherwise PostgreSQL&#39;s default PUBLIC grant would leave the API
+wider than intended.</p>
+<h3>5.2 Row-level security on the customer boundary</h3>
+<figure>
+<img src="diagrams/security.svg" style="width:78%">
+<figcaption>Figure 4 — The session GUC <code>app.customer_id</code> scopes customer PII, orders and order lines. The view runs as the caller; settlement tables have no grant at all.</figcaption>
+</figure><p><code>customer</code>, <code>orders</code> and <code>order_item</code> have <code>ENABLE</code> + <code>FORCE ROW LEVEL SECURITY</code>.
+The predicate is the same everywhere:</p>
+<pre><code class="language-sql">customer_id = NULLIF(current_setting(&#39;app.customer_id&#39;, true), &#39;&#39;)::bigint
+</code></pre>
+<p>It fails closed: an unset or empty GUC becomes <code>NULL</code>, and <code>customer_id = NULL</code> is
+never true, so the role sees zero rows rather than an error or everything.
+<code>order_item</code> cannot use that predicate directly — it has no <code>customer_id</code> — so its
+policy uses <code>EXISTS (SELECT 1 FROM orders o WHERE o.order_id = order_item.order_id AND o.customer_id = ...)</code>. The probe uses the <code>order_item</code> primary-key prefix
+<code>(order_id, product_id)</code>, so it is an index lookup, not a scan.</p>
+<p><code>v_order_summary</code> is set to <code>security_invoker = true</code>. A normal view runs with its
+owner&#39;s rights; because the owner is the superuser, <code>app_read</code> querying the view
+would otherwise bypass RLS and see every customer&#39;s rows. This is a subtle and
+common bug, and the view is the proof that it was handled.</p>
+<h3>5.3 Proof</h3>
+<table>
+<thead>
+<tr>
+<th>Session</th>
+<th align="right">Customers</th>
+<th align="right">Orders</th>
+<th align="right">Lines</th>
+<th align="right">View rows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app_read</code>, no GUC</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td><code>app_read</code>, <code>app.customer_id = 42</code></td>
+<td align="right"><strong>1</strong></td>
+<td align="right"><strong>106</strong></td>
+<td align="right"><strong>307</strong></td>
+<td align="right"><strong>106</strong></td>
+</tr>
+<tr>
+<td>owner-computed expected lines for 42</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right"><strong>307</strong></td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td><code>admin</code> (BYPASSRLS)</td>
+<td align="right">10,000</td>
+<td align="right">1,000,002</td>
+<td align="right">2,912,376</td>
+<td align="right">—</td>
+</tr>
+</tbody></table>
+<p><code>app_read</code> reading <code>shop.payment</code> raises <code>permission denied</code>; reading
+<code>shop.stock_movement</code> does the same. An <code>app_write</code> session with GUC 43 calling
+checkout for customer 42 is rejected with <code>customer 42 not found or inactive</code>,
+because the customer lookup is itself subject to RLS. Evidence:
+<code>perf/results/smoke.txt</code> and <code>perf/results/security_extra.txt</code>.</p>
+<h3>5.4 The trust boundary, stated honestly</h3>
+<p>RLS assumes the application sets <code>app.customer_id</code> from the <strong>authenticated
+identity</strong>, after login, on a connection the end user does not control. A role that
+can run arbitrary SQL can also run <code>SET app.customer_id = &#39;43&#39;</code>; RLS is
+defence-in-depth against a forgotten <code>WHERE</code> clause, not a substitute for
+authentication. In a deployment the GUC would be set by the connection pooler or a
+<code>SECURITY DEFINER</code> login function, and end users would never hold database
+credentials. The procedure is <code>SECURITY INVOKER</code> (the default), so RLS applies
+inside it; a <code>SECURITY DEFINER</code> version would bypass the policies and would need
+explicit ownership checks.</p>
+<h2>6. Performance study</h2>
+<h3>6.1 Methodology</h3>
+<p>Every number comes from a script that writes its output to <code>perf/results/</code>:</p>
+<ul>
+<li><strong>Clean build.</strong> <code>docker compose down -v</code> then <code>scripts/load.ps1</code>: schema, logic,
+security, 1M orders, 2.9M lines, payments, reviews, tuning. The index layer is
+applied only after the &quot;before&quot; measurement, so the before plans are honest.</li>
+<li><strong>Restock and activate</strong> before a run (<code>perf/restock_all.sql</code>): stock is set to
+1,000,000 units and every customer is active, so the benchmark measures checkout,
+not the out-of-stock error path or the 2% inactive branch.</li>
+<li><strong>Settle</strong> before measuring: wait for autovacuum, <code>VACUUM (ANALYZE)</code> the hot
+tables, <code>CHECKPOINT</code>.</li>
+<li><strong>Isolate.</strong> Citus is stopped; its checkpoint on the shared disk was measured to
+depress a run to 4,987 tps.</li>
+<li><strong>Drive the real procedure</strong> with <code>pgbench -c 50 -j 8 -T 60 -f perf/checkout_pgbench.sql</code>. The script calls <code>sp_place_order</code> with a random
+customer and one random product at quantity 1.</li>
+<li><strong>Reset counters</strong> for the 30 s metrics window (<code>pg_stat_reset</code>,
+<code>pg_stat_statements_reset</code>) so cache, WAL, HOT and deadlock ratios belong to the
+workload, not the seed.</li>
+<li><strong>Report percentiles</strong> from the pgbench log, not just the mean.</li>
+</ul>
+<p>The one-line basket is a deliberate hot-path microbenchmark: it isolates the
+procedure, the stock update and the trigger. It is not the seed&#39;s three-line average
+basket, so the tps number is an upper bound for basket-heavy traffic.</p>
+<h3>6.2 Three queries, before and after</h3>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th align="right">Before</th>
+<th align="right">After</th>
+<th align="right">Speed-up</th>
+<th>Plan change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q1 — one customer&#39;s orders since a date, newest first</td>
+<td align="right">66.366 ms</td>
+<td align="right"><strong>0.404 ms</strong></td>
+<td align="right"><strong>164×</strong></td>
+<td>parallel seq scan → index scan on <code>(customer_id, ordered_at DESC)</code></td>
+</tr>
+<tr>
+<td>Q2 — <code>tags @&gt; &#39;{collectible,kitchen}&#39;</code></td>
+<td align="right">19.795 ms</td>
+<td align="right"><strong>7.195 ms</strong></td>
+<td align="right"><strong>2.75×</strong></td>
+<td>seq scan of 100k products → bitmap index scan, 2,500 rows</td>
+</tr>
+<tr>
+<td>Q3 — sales history of one product</td>
+<td align="right">94.795 ms</td>
+<td align="right"><strong>0.500 ms</strong></td>
+<td align="right"><strong>190×</strong></td>
+<td>parallel seq scan of 2.9M lines → index scan + PK join</td>
+</tr>
+</tbody></table>
+<p>Q1&#39;s composite index matches equality (<code>customer_id</code>) plus range and order
+(<code>ordered_at DESC</code>), so the sort disappears. Q3 indexes a foreign key that
+PostgreSQL does not index automatically; without it, every product history scans
+three million lines. Q2 is the interesting one: GIN is the only index type that
+serves array containment, and it cuts the candidate set from 100,000 products to
+2,500 — but the bitmap heap fetch still touches those rows, which is why the gain is
+2.75× rather than two orders of magnitude.</p>
+<h3>6.3 The index trade-off</h3>
+<p><code>idx_order_item_product</code> adds <strong>three index inserts per three-line basket</strong> and
+126 MB of storage, and buys a <strong>190×</strong> read improvement for product sales history.
+<code>idx_product_tags</code> is a GIN index: the most expensive index to maintain, but
+<code>product</code> is read-mostly and is never written by checkout, so the cost is off the
+hot path. A standalone <code>orders(ordered_at)</code> index was added, measured and <strong>dropped</strong>:
+no query in the study needed it, and every index on the append table costs one more
+tuple write per checkout. The unused-index report lists <code>order_item_pkey</code> (126 MB)
+and four unique indexes with zero scans; they are constraint-backed and cannot be
+dropped. An index that exists for correctness is not &quot;unused&quot;.</p>
+<h3>6.4 Throughput and latency</h3>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>60 s sustained, 50 clients, <code>synchronous_commit=on</code></td>
+<td><strong>12,737 tps</strong>, 764,605 txns, 0 failed, 3.891 ms mean</td>
+</tr>
+<tr>
+<td>30 s controlled window, 50 clients</td>
+<td><strong>13,035 tps</strong>, 391,034 txns, 0 failed</td>
+</tr>
+<tr>
+<td>p50 / p95 / p99 / p99.9 / max</td>
+<td><strong>3.58 / 6.36 / 8.87 / 14.61 / 63.6 ms</strong></td>
+</tr>
+<tr>
+<td>server-side mean per <code>CALL</code></td>
+<td>0.896 ms (wall time, including waits)</td>
+</tr>
+<tr>
+<td>scaling: 10 / 25 / 50 / 100 clients</td>
+<td>4,631 / 9,492 / <strong>12,737</strong> / 9,399 tps</td>
+</tr>
+</tbody></table>
+<p>The 10/25/50/100 curve is one continuous session; each point inherits the rows
+written by the previous ones. Its 50-client point (8,522 tps) coincided with
+background vacuum/checkpoint I/O, so the table uses the isolated 50-client run as
+the headline and labels the source of every row. The 100-client point is not an A/B:
+by then the table holds ~2.2M rows. It still shows the shape — beyond the knee, more
+concurrency adds queueing, not throughput.</p>
+<h3>6.5 The metrics window</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Metric</th>
+<th>Measured</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cache</td>
+<td>buffer hit ratio</td>
+<td><strong>100.000%</strong> (11 reads vs 22,012,907 hits)</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>deadlocks / rollbacks</td>
+<td><strong>0 / 0</strong></td>
+</tr>
+<tr>
+<td>Write amplification</td>
+<td>inventory HOT updates</td>
+<td><strong>100%</strong> (391,034 / 391,034)</td>
+</tr>
+<tr>
+<td>Write amplification</td>
+<td>WAL per checkout</td>
+<td><strong>~920 bytes</strong> (343 MiB / 391,034)</td>
+</tr>
+<tr>
+<td>WAL</td>
+<td><code>wal_buffers_full</code></td>
+<td><strong>0</strong> (was 3,426 before 64 MB buffers)</td>
+</tr>
+<tr>
+<td>Checkpoints</td>
+<td>in the 30 s window</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>CPU / memory</td>
+<td><strong>68.4% of 12 vCPU</strong> / 3,138 MiB</td>
+</tr>
+<tr>
+<td>Disk ceiling</td>
+<td><code>dd conv=fsync</code></td>
+<td><strong>24.2–24.5 MB/s</strong></td>
+</tr>
+<tr>
+<td>Wait events</td>
+<td>at 50 clients</td>
+<td><code>WALWrite</code>/<code>WALInsert</code> dominate; <code>BufferContent</code>, <code>ClientRead</code> (group commit)</td>
+</tr>
+</tbody></table>
+<p>The 0.896 ms per <code>CALL</code> is wall time inside the procedure, not CPU time: 391,034 ×
+0.896 ms = 350 s of session time over 30 s wall, i.e. ~11.7 sessions active on
+average, of which the cgroup reports 8.2 cores actually running. The gap is wait
+time, consistent with <code>WALWrite</code> dominating the samples. Both numbers are reported
+rather than conflated.</p>
+<h3>6.6 What produced the numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shared_buffers</code> / <code>effective_cache_size</code></td>
+<td>2 GB / 6 GB</td>
+<td>the hot working set fits; 100% hit ratio</td>
+</tr>
+<tr>
+<td><code>random_page_cost</code> / <code>effective_io_concurrency</code></td>
+<td>1.1 / 200</td>
+<td>SSD-appropriate plans</td>
+</tr>
+<tr>
+<td><code>max_wal_size</code> / <code>checkpoint_timeout</code></td>
+<td>4 GB / 15 min</td>
+<td>fewer, better-spread checkpoints</td>
+</tr>
+<tr>
+<td><code>wal_buffers</code> / <code>wal_compression</code></td>
+<td>64 MB / zstd</td>
+<td>no buffer-full stalls; smaller WAL</td>
+</tr>
+<tr>
+<td><code>commit_delay</code> / <code>commit_siblings</code></td>
+<td>500 µs / 5</td>
+<td>group commit; one fsync covers several commits</td>
+</tr>
+<tr>
+<td><code>inventory.fillfactor</code></td>
+<td>70</td>
+<td>stock updates stay on the page: <strong>100% HOT</strong></td>
+</tr>
+<tr>
+<td>inventory autovacuum</td>
+<td>scale 0.02, cost_delay 0, limit 10000</td>
+<td>dead tuples recycled in milliseconds</td>
+</tr>
+<tr>
+<td>inventory autoanalyze</td>
+<td>scale 0.5</td>
+<td>0.01 re-analyzed every ~1,000 changes and destroyed throughput</td>
+</tr>
+<tr>
+<td><code>jit</code></td>
+<td>off</td>
+<td>compilation is a loss on sub-millisecond transactions</td>
+</tr>
+</tbody></table>
+<h3>6.7 The durability trade-off</h3>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th align="right">Throughput</th>
+<th>Durability</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>fsync per commit, no batching</td>
+<td align="right">~3,800 tps</td>
+<td>full</td>
+</tr>
+<tr>
+<td><strong><code>commit_delay=500</code> (shipped)</strong></td>
+<td align="right"><strong>12,737 tps</strong></td>
+<td>full; up to 0.5 ms added latency</td>
+</tr>
+<tr>
+<td><code>synchronous_commit=off</code></td>
+<td align="right">17,230 / 16,599 / 14,545 tps</td>
+<td>up to ~0.5 s of commits lost on OS crash</td>
+</tr>
+</tbody></table>
+<p>The shipped configuration keeps durable commits. <code>synchronous_commit=off</code> is
+documented as a knob, not silently enabled. That is the single largest remaining
+performance lever, and it is a policy decision, not a tuning trick.</p>
+<h3>6.8 The bottleneck, in numbers</h3>
+<p>At 12,737 tps and ~920 bytes of WAL per transaction, the workload emits about
+<strong>11.7 MB/s</strong> of WAL. The virtual disk sustains <strong>24.2 MB/s</strong> with <code>conv=fsync</code>; data
+page writes and checkpoints share the same device. That is the ceiling. The schema
+is not the bottleneck: cache hit is 100%, deadlocks are zero, and the CPU is at 68%
+with the remainder waiting on WAL. The last 10 s of a run can dip when a checkpoint
+lands, and the 100-client point is no faster, because more clients cannot create
+more disk bandwidth.</p>
+<h2>7. Neo4j: the recommendation graph</h2>
+<figure>
+<img src="diagrams/graph.svg" style="width:52%">
+<figcaption>Figure 5 — Native graph model. <code>BOUGHT_WITH</code> is derived from co-occurrence in at least two orders and stored in both directions with a weight.</figcaption>
+</figure><p>The graph holds the first <strong>20,000 orders</strong>: 130,109 nodes and 216,597 relationships
+(20,000 orders, 100,000 products, 10,000 customers, 108 categories, one <code>SyncState</code>;
+58,203 <code>CONTAINS</code>, 20,000 <code>PLACED</code>, 18,298 <code>BOUGHT_WITH</code>, 100,000 <code>IN_CATEGORY</code>,
+20,000 <code>REVIEWED</code>, 96 <code>CHILD_OF</code>). It is a recommendation slice, not a copy of the
+warehouse; orders placed after the bootstrap are appended by the relay.</p>
+<p>Why a graph: the recommendation query is a two-hop traversal with propagated
+weights and a path count, excluding direct neighbours. In SQL that is a self-join
+over three million order lines plus a recursive CTE per hop and a cycle guard; in
+Cypher it is a pattern. The category hierarchy is <code>CHILD_OF*1..3</code>; the shortest path
+between two products is <code>shortestPath(...*..6)</code>. These are the queries where the
+graph is not decoration.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Query</th>
+<th>What it demonstrates</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q1</td>
+<td>weighted one-hop co-purchase neighbourhood</td>
+<td>adjacency traversal with a stored weight</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>two-hop recommendation, excluding direct neighbours</td>
+<td>variable-depth path + aggregation</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>every product under Electronics, three levels down</td>
+<td>variable-length hierarchy</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td><code>shortestPath</code> between unconnected products</td>
+<td>native shortest path</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>revenue by category since 2025</td>
+<td>aggregation over graph edges</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>weighted degree: products at the centre</td>
+<td>stored derived property</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>customer spend, repeat buyers only</td>
+<td>grouped traversal</td>
+</tr>
+</tbody></table>
+<h3>7.1 The optimisation that mattered</h3>
+<p>Q1 and Q2 originally found the strongest product by aggregating all 18,298
+<code>BOUGHT_WITH</code> edges on <strong>every request</strong>. <code>PROFILE</code> showed 135,047 dbHits for ten
+returned rows. The fix is graph-native: the bootstrap and the relay derive
+<code>strength</code> and <code>degree</code> off the request path, store them on <code>Product</code>, and index
+<code>strength</code>. The seed lookup becomes O(1) instead of O(E).</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th align="right">Before (dbHits / rows)</th>
+<th align="right">After (dbHits / rows)</th>
+<th align="right">Improvement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q1</td>
+<td align="right">135,047 / 10</td>
+<td align="right"><strong>78 / 10</strong></td>
+<td align="right"><strong>1,731× fewer</strong></td>
+</tr>
+<tr>
+<td>Q2</td>
+<td align="right">135,732 / 2</td>
+<td align="right"><strong>5,831 / 2</strong></td>
+<td align="right"><strong>23× fewer</strong></td>
+</tr>
+<tr>
+<td>Q4</td>
+<td align="right">113 / 1</td>
+<td align="right">140 / 1</td>
+<td align="right">already cheap</td>
+</tr>
+</tbody></table>
+<p>One subtle bug was found by the same measurement: Cypher sorts <strong>nulls first</strong> in
+<code>DESC</code> order, so the seed lookup picked a product with no edges and returned zero
+rows. <code>WHERE p.strength IS NOT NULL</code> fixed it and let the index serve the lookup.
+<code>PROFILE</code>&#39;s <code>Time</code> includes planning (77–107 ms); dbHits is the stable comparison
+because the server caches plans. Full plans: <code>nosql/metrics.txt</code>.</p>
+<h2>8. Citus: single node vs distributed</h2>
+<figure>
+<img src="diagrams/citus.svg" style="width:70%">
+<figcaption>Figure 6 — <code>orders</code> is distributed by <code>customer_id</code> into 12 shards; <code>customer</code> is a reference table replicated to every node.</figcaption>
+</figure><p><code>customer</code> is a reference table: 10,000 rows, joined by every order query, so
+replicating it makes those joins local. <code>orders</code> is distributed by <code>customer_id</code>,
+the natural tenant key: one customer&#39;s orders co-locate on one shard, and &quot;revenue
+by customer&quot; is a shard-local aggregation. A distribution by <code>order_id</code> would
+scatter a customer&#39;s orders across all shards.</p>
+<p>Citus requires the distribution column in every unique constraint, so the
+distributed primary key is <strong><code>(customer_id, order_id)</code></strong>, not <code>order_id</code> alone. That
+is a real design difference, not a detail. The default 32 shards put ~11 tasks on
+each of three workers for only one million rows; the final configuration uses <strong>12
+shards (4 per worker)</strong>, which reduced the fan-out query from 86.5 ms (32 tasks) to
+54.8 ms (12 tasks). The coordinator also holds a reference copy, so placement is
+1 + 5 + 5 + 5.</p>
+<table>
+<thead>
+<tr>
+<th>Query (1M orders)</th>
+<th align="right">Single node</th>
+<th align="right">Distributed, 12 shards</th>
+<th align="right">Speed-up</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Revenue by customer, Q1 2025</td>
+<td align="right">97.209 ms</td>
+<td align="right"><strong>54.843 ms</strong></td>
+<td align="right"><strong>1.77×</strong></td>
+</tr>
+<tr>
+<td>Full-scan count + revenue</td>
+<td align="right">74.010 ms</td>
+<td align="right"><strong>49.504 ms</strong></td>
+<td align="right"><strong>1.49×</strong></td>
+</tr>
+</tbody></table>
+<p>Per-shard work is 16.799 ms (revenue) and 19.211 ms (full scan), 12 tasks each. The
+honest caveat: all three workers share the same 12 cores and the same 24 MB/s
+virtual disk. Distribution adds <strong>capacity</strong> — more buffer pools, more connections,
+a path to separate hosts — not free single-query latency. The 1.5–1.8× gain is what
+is achievable when the bottleneck is shared hardware; on three real machines the
+full-scan gain would be larger. This is a single-host cluster, and the report does
+not claim linear scale-out.</p>
+<h2>9. Reflection</h2>
+<p><strong>What I am most proud of.</strong> The checkout is safe by construction, not by luck: the
+conditional <code>UPDATE</code> fuses the check and the lock, and the <code>product_id</code> ordering
+removes the deadlock cycle. The naive version is included and visibly oversells, so
+the claim is demonstrated rather than asserted. The second is the measurement loop:
+the 100% HOT result comes from <code>fillfactor=70</code>, which came from watching the update
+pattern; the 1,731× graph improvement comes from reading <code>PROFILE</code> instead of
+guessing; the Citus shard count came from a measured 86.5 → 54.8 ms.</p>
+<p><strong>What I would change.</strong></p>
+<ul>
+<li><strong>Separate the WAL device.</strong> The disk is the ceiling. On a real deployment, WAL on
+its own NVMe (or <code>synchronous_commit=off</code> where the business accepts it) would
+move the knee far more than any schema change.</li>
+<li><strong>Run longer, repeated benchmarks.</strong> The 30 s window is long enough for ratios but
+short enough to catch a checkpoint. Three 5-minute runs with confidence intervals
+would make the headline more defensible than one 60 s run.</li>
+<li><strong>Partition <code>orders</code> by month</strong> at 100M rows. At 1M the composite index is enough;
+at 100M, partition pruning and per-partition vacuum become the dominant concerns.</li>
+<li><strong>Add per-child payment keys.</strong> Inheritance does not propagate the parent primary
+key; a unique index on each child is cheap and closes the caveat in §3.3.</li>
+<li><strong>Put RLS on <code>customer</code> from day one.</strong> It was added late, after the security
+audit, and it is the kind of gap that a checklist should catch before the report.</li>
+<li><strong>Use a pooler and a trusted GUC setter.</strong> <code>pgBouncer</code> in transaction mode plus a
+login function that sets <code>app.customer_id</code> would make the trust boundary in §5.4
+explicit in the deployment, not just in the document.</li>
+</ul>
+<p><strong>What I would keep.</strong> The derived-projection architecture (no dual writes), the
+single-writer invariant for <code>orders.total</code>, the constraint-first schema, and the
+habit of attaching an evidence file to every number.</p>
+<h2>10. Reproduction</h2>
+<pre><code class="language-bash">docker compose down -v
+powershell -ExecutionPolicy Bypass -File scripts/load.ps1   # schema + 1M seed + tuning
+powershell -File scripts/perf.ps1                           # before, indexes, after
+powershell -File scripts/concurrency.ps1                    # oversell proof
+powershell -File scripts/stress.ps1                         # 60 s throughput
+powershell -File scripts/metrics.ps1                        # 30 s ratios + percentiles
+powershell -File scripts/scale.ps1                          # 10/25/50/100 curve
+powershell -File scripts/neo4j.ps1                          # projection + 7 queries + PROFILE
+powershell -File scripts/citus.ps1                          # distributed comparison
+psql -h localhost -p 5433 -U postgres -d ecommerce -f sql/08_smoke_test.sql
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Artifact</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>before/after EXPLAIN</td>
+<td><code>perf/results/before.txt</code>, <code>after.txt</code></td>
+</tr>
+<tr>
+<td>oversell proof</td>
+<td><code>perf/results/concurrency.txt</code></td>
+</tr>
+<tr>
+<td>60 s throughput</td>
+<td><code>perf/results/stress.txt</code></td>
+</tr>
+<tr>
+<td>percentiles, cache, HOT, WAL, CPU</td>
+<td><code>perf/results/metrics.txt</code></td>
+</tr>
+<tr>
+<td>scaling curve</td>
+<td><code>perf/results/scale.txt</code></td>
+</tr>
+<tr>
+<td>graph queries and PROFILE</td>
+<td><code>nosql/results.txt</code>, <code>nosql/metrics.txt</code></td>
+</tr>
+<tr>
+<td>Citus comparison</td>
+<td><code>perf/results/citus_single.txt</code>, <code>citus_cluster.txt</code></td>
+</tr>
+<tr>
+<td>RLS, inheritance, views</td>
+<td><code>perf/results/smoke.txt</code>, <code>security_extra.txt</code></td>
+</tr>
+</tbody></table>
+<h2>Appendix A — Defense questions (selected)</h2>
+<p>The full bank, with 187 questions and longer answers, is <code>DEFENSE-QA.pdf</code>. These
+are the ones most likely to be asked first.</p>
+<p><strong>Why three engines?</strong> Because the workloads disagree. Checkout needs multi-row
+atomicity and constraints; recommendations need multi-hop traversal; the
+distribution study needs a shardable fact table. Using one engine for all three
+would force either recursive CTEs over 3M rows or transactional graph writes. The
+graph and the Citus copy are derived, so there is no dual-write consistency problem.</p>
+<p><strong>Why is <code>orders.total</code> allowed to be denormalised?</strong> It is a cached aggregate,
+written by exactly one procedure and recomputed by <code>fn_order_total</code> for audit. It
+turns the most common read (order history) from an aggregate over three million
+lines into a single row lookup.</p>
+<p><strong>What happens if two customers buy the last unit at the same time?</strong> One
+conditional <code>UPDATE</code> wins, the other blocks, re-evaluates <code>WHERE qty &gt;= n</code> against
+the committed row, updates zero rows and raises <code>insufficient stock</code>; its whole
+transaction rolls back. The naive version is in the repo and oversells, which is
+the proof that the fix is necessary.</p>
+<p><strong>Why not <code>SERIALIZABLE</code>?</strong> The only shared mutable row is inventory; the
+conditional update serialises exactly its writers. <code>SERIALIZABLE</code> would abort
+unrelated transactions and require retry logic for no extra safety.</p>
+<p><strong>Why process items in <code>product_id</code> order?</strong> To impose a global lock order. Two
+baskets that share products would otherwise be able to lock them in opposite orders
+and deadlock. Measured: 0 deadlocks in 1.15M checkouts.</p>
+<p><strong>Why does <code>app_read</code> see 307 lines for customer 42?</strong> That is the owner-computed
+number of lines belonging to that customer&#39;s 106 orders. The <code>order_item</code> policy
+uses an <code>EXISTS</code> probe on the order primary key; without it, the blanket SELECT
+grant exposed every customer&#39;s lines.</p>
+<p><strong>Why is <code>v_order_summary</code> <code>security_invoker</code>?</strong> A view otherwise runs as its owner
+(the superuser), bypassing RLS. <code>security_invoker</code> makes the policies apply to the
+caller; customer 42 sees 106 rows, not 1,000,002.</p>
+<p><strong>Can <code>app_read</code> read every customer&#39;s email?</strong> Not anymore. <code>customer</code> has the
+same session-scoped RLS policy; with no GUC it returns 0 rows, with customer 42 it
+returns 1. This gap was found during the report audit and closed.</p>
+<p><strong>Is the benchmark fair?</strong> The build is clean, Citus is stopped, stock and customers
+are reset, the tables are vacuumed and checkpointed, and counters are reset for the
+ratio window. The one-line basket is a hot-path microbenchmark and is labelled as
+such; the 100-client point is a continuous curve, not an A/B, and is labelled too.</p>
+<p><strong>Why is 12,737 tps not higher?</strong> The disk. The workload emits ~11.7 MB/s of WAL
+against a 24.2 MB/s <code>dd</code> ceiling; CPU is at 68% and the rest is WAL wait. The
+largest lever is <code>synchronous_commit=off</code> (17.2k tps), which trades durability and
+is documented, not enabled.</p>
+<p><strong>Why 12 Citus shards?</strong> 32 shards put ~11 tasks on each worker for 1M rows; 12
+shards is 4 per worker, less fan-out, larger scans. The revenue query went from
+86.5 ms to 54.8 ms.</p>
+<p>A one-page numbers cheat sheet is at the end of <code>DEFENSE-QA.pdf</code>, next to the full
+question bank.</p>
+</body></html>

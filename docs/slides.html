@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Polyglot Persistence Capstone — defense deck</title>
+<style>
+  @page { size: 338.67mm 190.5mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #0f172a; background: #fff;
+  }
+  .slide {
+    width: 338.67mm; height: 190.4mm; padding: 13mm 16mm 15mm;
+    position: relative; overflow: hidden; page-break-after: always;
+    display: flex; flex-direction: column;
+  }
+  .slide:last-child { page-break-after: auto; }
+
+  .kicker {
+    font-size: 9pt; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #4f46e5; font-weight: 600; margin-bottom: 3mm;
+  }
+  h1 { font-size: 40pt; line-height: 1.02; letter-spacing: -0.03em; color: #0f172a; }
+  h2 { font-size: 29pt; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 2mm; }
+  .sub { font-size: 14pt; color: #475569; line-height: 1.4; }
+  .foot {
+    position: absolute; left: 16mm; right: 16mm; bottom: 6mm;
+    display: flex; justify-content: space-between;
+    font-size: 7.5pt; color: #94a3b8; letter-spacing: 0.04em;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- cover ---------- */
+  .cover { justify-content: center; padding-top: 20mm; }
+  .cover h1 { font-size: 47pt; max-width: 250mm; margin: 5mm 0 6mm; }
+  .cover .sub { max-width: 205mm; font-size: 14pt; }
+  .cover .meta {
+    margin-top: 9mm; font-size: 9.5pt; color: #475569;
+    border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+    padding: 3.2mm 0; max-width: 205mm;
+  }
+  .cover .stats { display: flex; gap: 12mm; margin-top: 11mm; }
+  .cover .stats > div { border-left: 3px solid #4f46e5; padding-left: 4mm; }
+  .stat { display: block; font-size: 21pt; font-weight: 700; color: #1e1b4b; letter-spacing: -0.02em; }
+  .stat-label { display: block; font-size: 7.6pt; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1.2mm; }
+
+  /* ---------- generic layout ---------- */
+  .body { flex: 1; display: flex; gap: 12mm; margin-top: 7mm; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .col-40 { flex: 0 0 40%; }
+  .col-45 { flex: 0 0 45%; }
+  .col-55 { flex: 0 0 55%; }
+  .col-60 { flex: 0 0 60%; }
+  .col-35 { flex: 0 0 35%; }
+  .col-65 { flex: 0 0 65%; }
+
+  .bullets { list-style: none; }
+  .bullets li {
+    position: relative; padding-left: 6mm; margin-bottom: 4.2mm;
+    font-size: 12.8pt; line-height: 1.38; color: #334155;
+  }
+  .bullets li::before {
+    content: ""; position: absolute; left: 0; top: 2.6mm;
+    width: 2.4mm; height: 2.4mm; background: #4f46e5; border-radius: 50%;
+  }
+  .bullets li strong { color: #0f172a; }
+  .bullets.tight li { margin-bottom: 3.2mm; font-size: 11.8pt; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.2pt; }
+  th {
+    background: #eef2ff; color: #1e1b4b; text-align: left;
+    padding: 2.8mm 3mm; border-bottom: 1px solid #c7d2fe;
+    font-weight: 600; font-size: 9.8pt;
+  }
+  td { padding: 2.8mm 3mm; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .win { color: #4338ca; font-weight: 700; }
+
+  figure { text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8pt; color: #64748b; margin-top: 2mm; line-height: 1.35; }
+
+  pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 2mm;
+    padding: 4mm 5mm; font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 10.6pt; line-height: 1.5; overflow: hidden;
+  }
+  pre .c { color: #94a3b8; }
+  pre .k { color: #a5b4fc; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 10.4pt;
+    background: #f1f5f9; padding: 0.3mm 1.2mm; border-radius: 1px; color: #0f172a;
+  }
+
+  .bigstat { display: flex; gap: 7mm; margin: 2mm 0 6mm; }
+  .bigstat > div { flex: 1; border-left: 3px solid #4f46e5; padding-left: 4mm; }
+  .bigstat .stat { font-size: 30pt; }
+  .bigstat .stat-label { font-size: 8.2pt; }
+
+  .note {
+    background: #eef2ff; border-left: 3px solid #4f46e5;
+    padding: 4mm 5mm; font-size: 11.4pt; line-height: 1.42; color: #312e81;
+    border-radius: 0 2mm 2mm 0;
+  }
+  .note strong { color: #1e1b4b; }
+
+  .phase { display: flex; gap: 5mm; margin-top: 3mm; }
+  .phase > div {
+    flex: 1; background: #f8fafc; border-top: 3px solid #4f46e5;
+    padding: 3.8mm 4.2mm; font-size: 10.4pt; line-height: 1.38; color: #334155;
+  }
+  .phase b { display: block; color: #1e1b4b; font-size: 11.4pt; margin-bottom: 1.2mm; }
+
+  .pill {
+    display: inline-block; background: #eef2ff; color: #4338ca;
+    font-size: 8pt; font-weight: 600; padding: 1mm 2.6mm; border-radius: 10mm;
+    letter-spacing: 0.02em;
+  }
+  .two-col-list { columns: 2; column-gap: 10mm; }
+
+  .reqstrip {
+    display: flex; gap: 10mm; margin-top: 6mm; padding-top: 5mm;
+    border-top: 1px solid #e2e8f0;
+  }
+  .reqstrip > div { flex: 1; border-left: 3px solid #c7d2fe; padding-left: 3.5mm; }
+  .reqstrip .stat { font-size: 15pt; }
+  .reqstrip .stat-label { font-size: 7.4pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide cover">
+  <div class="kicker">Polyglot Persistence Capstone · Database Systems</div>
+  <h1>E-commerce at 12,737 transactions per second</h1>
+  <div class="sub">A PostgreSQL object-relational core, a Neo4j recommendation graph, and a
+  measured Citus distribution study — with every number traceable to a script.</div>
+  <div class="meta">PostgreSQL 17.12 &nbsp;·&nbsp; Neo4j 2026.10.2 &nbsp;·&nbsp; Citus 14.2 &nbsp;·&nbsp; Docker Compose &nbsp;·&nbsp; database-only deliverable</div>
+  <div class="stats">
+    <div><span class="stat">1,000,000</span><span class="stat-label">seeded orders</span></div>
+    <div><span class="stat">12,737</span><span class="stat-label">durable tps</span></div>
+    <div><span class="stat">8.87 ms</span><span class="stat-label">p99 latency</span></div>
+    <div><span class="stat">0</span><span class="stat-label">oversells · deadlocks</span></div>
+  </div>
+  <div class="foot"><span>Defense deck</span><span class="num">1 / 14</span></div>
+</section>
+
+<!-- 2 · domain -->
+<section class="slide">
+  <div class="kicker">01 · Domain</div>
+  <h2>Four workloads that pull in different directions</h2>
+  <div class="body">
+    <div class="col col-55">
+      <table>
+        <tr><th>Workload</th><th>Shape</th><th>Engine</th></tr>
+        <tr><td><strong>Checkout</strong></td><td>short write txn, contended stock row, strict atomicity</td><td>PostgreSQL</td></tr>
+        <tr><td><strong>History &amp; analysis</strong></td><td>joins, ranges, aggregates over 2.9M lines</td><td>PostgreSQL</td></tr>
+        <tr><td><strong>“Bought with…”</strong></td><td>weighted multi-hop traversal, variable depth</td><td>Neo4j</td></tr>
+        <tr><td><strong>Distribution study</strong></td><td>shard a hot fact table, co-locate a dimension</td><td>Citus</td></tr>
+      </table>
+      <div class="note" style="margin-top:8mm">
+        <strong>Database-only.</strong> No API, no frontend, no ORM. Constraints, checkout,
+        audit, RLS and read models all live in the database — every claim is reproducible
+        with <code>psql</code>, <code>pgbench</code> or <code>cypher-shell</code>.
+      </div>
+    </div>
+    <div class="col col-45">
+      <ul class="bullets">
+        <li><strong>One authority.</strong> PostgreSQL is the system of record. Neo4j and Citus consume derived copies — no dual writes, no distributed transactions.</li>
+        <li><strong>Nine tables in 3NF</strong>, plus a composite address type, a tags array, and a payment inheritance hierarchy.</li>
+        <li><strong>The hot path is checkout</strong>: order + lines + stock + audit in one transaction.</li>
+        <li><strong>The graph is a 20,000-order slice</strong>; the Citus copy is the seeded million.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="reqstrip">
+    <div><span class="stat">9 + 2</span><span class="stat-label">tables · 3NF + inheritance</span></div>
+    <div><span class="stat">3 fn · 1 trigger · 2 proc</span><span class="stat-label">logic in the database</span></div>
+    <div><span class="stat">3 roles · 3 RLS tables</span><span class="stat-label">least privilege</span></div>
+    <div><span class="stat">7 Cypher queries</span><span class="stat-label">native graph model</span></div>
+  </div>
+  <div class="foot"><span>Domain &amp; scope</span><span class="num">2 / 14</span></div>
+</section>
+
+<!-- 3 · architecture -->
+<section class="slide">
+  <div class="kicker">02 · Architecture</div>
+  <h2>Only PostgreSQL is authoritative</h2>
+  <div class="body" style="flex-direction:column; gap:0">
+    <figure style="margin-top:2mm">
+      <img src="diagrams/architecture.svg" style="width:100%; height:auto">
+      <figcaption>Figure 1 — Neo4j and Citus consume derived copies. There are no dual writes, so there is no distributed-consistency problem.</figcaption>
+    </figure>
+    <div class="body" style="margin-top:6mm; gap:10mm">
+      <div class="col">
+        <ul class="bullets tight">
+          <li><strong>Graph projection</strong> — <code>scripts/neo4j.ps1</code> bootstraps the first 20k orders from Postgres, then the <code>sync</code> relay applies the change log; both idempotent.</li>
+          <li><strong>Citus copy</strong> — <code>scripts/citus.ps1</code> loads <code>order_id ≤ 1,000,000</code>, so both sides compare equal data.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="bullets tight">
+          <li><strong>Isolation</strong> — Citus runs behind a profile. Left up, its checkpoint cut a run to <strong>4,987 tps</strong>; stopped, 12,737.</li>
+          <li><strong>Ports</strong> — core 5433, Citus 5434, Neo4j 7474/7687. 5432 belongs to a local server.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Architecture</span><span class="num">3 / 14</span></div>
+</section>
+
+<!-- 4 · schema -->
+<section class="slide">
+  <div class="kicker">03 · Data model</div>
+  <h2>3NF, with two deliberate object-relational features</h2>
+  <div class="body">
+    <div class="col col-60" style="display:flex; align-items:center; justify-content:center">
+      <figure style="width:100%">
+        <img src="diagrams/er.svg" style="height:122mm; width:auto; max-width:100%">
+        <figcaption>Figure 2 — Full DDL, checks and indexes in <code>sql/01_schema.sql</code>.</figcaption>
+      </figure>
+    </div>
+    <div class="col col-40">
+      <ul class="bullets tight">
+        <li><strong><code>address_t</code> composite</strong> on customer and order. On the order it is a snapshot: history keeps the address that was valid at sale time.</li>
+        <li><strong><code>tags text[]</code></strong> — small, no attributes of its own, always read with the product. GIN serves <code>@&gt;</code>; capped at 20.</li>
+        <li><strong>Payment inheritance</strong> — parent holds shared columns; children add card/transfer fields.</li>
+        <li><strong><code>orders.total</code></strong> — cached aggregate, single writer, recomputed by <code>fn_order_total()</code> for audit.</li>
+        <li><strong>Inventory is its own narrow table</strong> — the only row updated in place on every sale.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Schema</span><span class="num">4 / 14</span></div>
+</section>
+
+<!-- 5 · checkout -->
+<section class="slide">
+  <div class="kicker">04 · The critical operation</div>
+  <h2>Checkout: one transaction, four phases, minimum writes</h2>
+  <div class="body" style="flex-direction:column">
+    <div class="phase">
+      <div><b>1 · Validate &amp; price</b>each distinct product once, in <code>product_id</code> order, total accumulated in memory.</div>
+      <div><b>2 · Insert the order</b>once, status <code>paid</code>, final total, <code>RETURNING order_id</code>. No later UPDATE.</div>
+      <div><b>3 · Decrement stock</b><code>set_config('app.order_id', id, true)</code>, then one conditional UPDATE per item, same order.</div>
+      <div><b>4 · Insert the lines</b>one set-based statement, unnesting three parallel arrays.</div>
+    </div>
+    <div class="body" style="margin-top:7mm; gap:12mm">
+      <div class="col col-55">
+<pre><span class="c">-- the check and the lock are one statement</span>
+<span class="k">UPDATE</span> shop.inventory
+   <span class="k">SET</span> qty_on_hand = qty_on_hand - v_item.qty
+ <span class="k">WHERE</span> product_id = v_item.product_id
+   <span class="k">AND</span> qty_on_hand &gt;= v_item.qty;
+<span class="k">IF NOT FOUND THEN</span>
+    <span class="k">RAISE EXCEPTION</span> <span style="color:#fca5a5">'insufficient stock for product %'</span>,
+          v_item.product_id;
+<span class="k">END IF</span>;</pre>
+      </div>
+      <div class="col col-45">
+        <ul class="bullets tight">
+          <li><strong>No read-then-write window.</strong> A second writer blocks; on commit PostgreSQL re-evaluates <code>WHERE</code> against the new row (EvalPlanQual).</li>
+          <li><strong>Deadlock-free by lock order.</strong> Both passes walk ascending <code>product_id</code>; duplicates are merged first.</li>
+          <li><strong>Failure rolls back everything</strong> — order, lines, stock, audit. Only a harmless sequence gap remains.</li>
+          <li><strong>Minimum writes</strong> — one order insert, one line insert, one stock update per distinct product.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Business logic</span><span class="num">5 / 14</span></div>
+</section>
+
+<!-- 6 · concurrency proof -->
+<section class="slide">
+  <div class="kicker">05 · Proof, not assertion</div>
+  <h2>The naive version oversells; the fixed one cannot</h2>
+  <div class="body">
+    <div class="col col-55">
+      <table>
+        <tr><th>Two concurrent buyers, stock = 1</th><th class="n">Orders</th><th class="n">Units</th><th class="n">Audit</th></tr>
+        <tr><td>Naive read-then-write</td><td class="n">2</td><td class="n">2</td><td class="n" style="color:#b91c1c;font-weight:700">−1</td></tr>
+        <tr><td>Conditional UPDATE</td><td class="n">1</td><td class="n">1</td><td class="n">−1</td></tr>
+      </table>
+      <div class="note" style="margin-top:7mm">
+        The second client gets <code>ERROR: insufficient stock for product 1</code> and rolls
+        back. No order, no line, no stock change, no audit row survive.
+        <br><br>Output: <code>perf/results/concurrency.txt</code>.
+      </div>
+    </div>
+    <div class="col col-45">
+      <div class="bigstat" style="flex-direction:column; gap:6mm">
+        <div><span class="stat">1.15M</span><span class="stat-label">checkouts under load</span></div>
+        <div><span class="stat">0</span><span class="stat-label">deadlocks</span></div>
+        <div><span class="stat">0</span><span class="stat-label">oversells</span></div>
+        <div><span class="stat" style="font-size:20pt">READ COMMITTED</span><span class="stat-label">isolation — the row lock is the serialisation</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Transactions &amp; concurrency</span><span class="num">6 / 14</span></div>
+</section>
+
+<!-- 7 · security -->
+<section class="slide">
+  <div class="kicker">06 · Security</div>
+  <h2>Three roles, RLS on the customer boundary, least privilege</h2>
+  <div class="body">
+    <div class="col col-45" style="display:flex; align-items:center">
+      <figure style="width:100%">
+        <img src="diagrams/security.svg" style="height:106mm; width:auto; max-width:100%">
+        <figcaption>Figure 4 — <code>app.customer_id</code> scopes PII, orders and lines. The view runs as the caller.</figcaption>
+      </figure>
+    </div>
+    <div class="col col-55">
+      <table>
+        <tr><th>Session</th><th class="n">Customers</th><th class="n">Orders</th><th class="n">Lines</th><th class="n">View</th></tr>
+        <tr><td><code>app_read</code>, no GUC</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td><code>app_read</code>, customer 42</td><td class="n"><strong>1</strong></td><td class="n"><strong>106</strong></td><td class="n"><strong>307</strong></td><td class="n"><strong>106</strong></td></tr>
+        <tr><td><code>admin</code> (BYPASSRLS)</td><td class="n">10,000</td><td class="n">1,000,002</td><td class="n">2,912,376</td><td class="n">—</td></tr>
+      </table>
+      <ul class="bullets tight" style="margin-top:6mm">
+        <li><strong>Fails closed</strong> — unset GUC → NULL → zero rows, not everything.</li>
+        <li><strong><code>v_order_summary</code> is <code>security_invoker</code></strong> — otherwise the superuser-owned view bypasses RLS.</li>
+        <li><strong>Payments and stock movements have no grant</strong> for <code>app_read</code>; <code>PUBLIC</code> EXECUTE revoked on every routine.</li>
+        <li><strong>Honest limit</strong> — a role that can run SQL can set the GUC. End users must never hold DB credentials.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Security</span><span class="num">7 / 14</span></div>
+</section>
+
+<!-- 8 · indexes -->
+<section class="slide">
+  <div class="kicker">07 · Query tuning</div>
+  <h2>Three queries, three different index stories</h2>
+  <div class="body" style="flex-direction:column">
+    <table>
+      <tr><th>Query</th><th class="n">Before</th><th class="n">After</th><th class="n">Gain</th><th>Plan change</th></tr>
+      <tr><td>Q1 — one customer’s orders since a date, newest first</td><td class="n">66.366 ms</td><td class="n">0.404 ms</td><td class="n win">164×</td><td>parallel seq scan → index scan on <code>(customer_id, ordered_at DESC)</code></td></tr>
+      <tr><td>Q2 — <code>tags @&gt; '{collectible,kitchen}'</code></td><td class="n">19.795 ms</td><td class="n">7.195 ms</td><td class="n win">2.75×</td><td>seq scan of 100k → GIN bitmap scan, 2,500 rows</td></tr>
+      <tr><td>Q3 — sales history of one product</td><td class="n">94.795 ms</td><td class="n">0.500 ms</td><td class="n win">190×</td><td>parallel seq scan of 2.9M → index scan + PK join</td></tr>
+    </table>
+    <div class="body" style="margin-top:7mm; gap:12mm">
+      <div class="col">
+        <ul class="bullets tight">
+          <li><strong>Q1</strong> — equality + range + order in one index, so the sort disappears.</li>
+          <li><strong>Q2</strong> — GIN is the only type that serves array containment; 2.75× because the bitmap heap fetch still touches 2,500 rows.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="bullets tight">
+          <li><strong>Q3</strong> — PostgreSQL does not auto-index foreign keys; without it every product history scans 3M lines.</li>
+          <li><strong>Trade-off</strong> — 3 index inserts per basket and 126 MB, for 190× on product history. A standalone <code>orders(ordered_at)</code> index was measured and dropped.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:6mm">
+      <strong>Method:</strong> drop the index layer → <code>EXPLAIN (ANALYZE, BUFFERS)</code> on Q1–Q3 →
+      apply <code>06_indexes.sql</code> → run the same three queries. The evidence is the plan change,
+      not just the timing: <code>perf/results/before.txt</code> and <code>after.txt</code>.
+    </div>
+  </div>
+  <div class="foot"><span>Indexes &amp; EXPLAIN</span><span class="num">8 / 14</span></div>
+</section>
+
+<!-- 9 · throughput -->
+<section class="slide">
+  <div class="kicker">08 · Performance</div>
+  <h2>12,737 durable transactions per second, for 60 seconds</h2>
+  <div class="body">
+    <div class="col col-55">
+      <div class="bigstat">
+        <div><span class="stat">12,737</span><span class="stat-label">tps · 50 clients · synchronous_commit=on</span></div>
+        <div><span class="stat">764,605</span><span class="stat-label">transactions · 0 failed</span></div>
+      </div>
+      <div class="bigstat" style="margin-top:5mm">
+        <div><span class="stat">3.891 ms</span><span class="stat-label">mean latency</span></div>
+        <div><span class="stat">8.87 ms</span><span class="stat-label">p99 latency</span></div>
+      </div>
+      <table style="margin-top:6mm">
+        <tr><th>Percentile</th><th class="n">p50</th><th class="n">p95</th><th class="n">p99</th><th class="n">p99.9</th><th class="n">max</th></tr>
+        <tr><td>Latency (ms)</td><td class="n">3.58</td><td class="n">6.36</td><td class="n">8.87</td><td class="n">14.61</td><td class="n">63.60</td></tr>
+      </table>
+      <table style="margin-top:5mm">
+        <tr><th>Clients</th><th class="n">10</th><th class="n">25</th><th class="n">50</th><th class="n">100</th></tr>
+        <tr><td>tps</td><td class="n">4,631</td><td class="n">9,492</td><td class="n">12,737</td><td class="n">9,399</td></tr>
+      </table>
+      <div style="font-size:8.5pt;color:#64748b;margin-top:2.5mm;line-height:1.4">
+        Scaling is one continuous session; the 100-client point is not an A/B — the table holds ~2.2M rows by then.
+      </div>
+    </div>
+    <div class="col col-45">
+      <ul class="bullets tight">
+        <li><strong>Clean build</strong> — 1M orders, 2.9M lines, indexes applied after the “before” measurement.</li>
+        <li><strong>Settled state</strong> — restock, activate customers, wait for autovacuum, <code>VACUUM (ANALYZE)</code>, <code>CHECKPOINT</code>.</li>
+        <li><strong>Isolated</strong> — Citus stopped; its checkpoint on the shared disk was measured to depress a run to 4,987 tps.</li>
+        <li><strong>Real path</strong> — pgbench calls <code>sp_place_order</code> with a random customer and product; one-line basket, labelled as a hot-path microbenchmark.</li>
+        <li><strong>30 s controlled window</strong> — 13,035 tps, 391,034 txns, counters reset for ratios.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Throughput &amp; latency</span><span class="num">9 / 14</span></div>
+</section>
+
+<!-- 10 · bottleneck -->
+<section class="slide">
+  <div class="kicker">09 · The ceiling</div>
+  <h2>The disk is the bottleneck, not the schema</h2>
+  <div class="body">
+    <div class="col col-45">
+      <div class="bigstat" style="flex-direction:column; gap:5mm">
+        <div><span class="stat">24.2 MB/s</span><span class="stat-label">dd conv=fsync ceiling</span></div>
+        <div><span class="stat">11.7 MB/s</span><span class="stat-label">WAL emitted at 12,737 tps</span></div>
+        <div><span class="stat">~920 B</span><span class="stat-label">WAL per checkout</span></div>
+        <div><span class="stat">68.4%</span><span class="stat-label">of 12 vCPU busy — the rest waits on WAL</span></div>
+      </div>
+    </div>
+    <div class="col col-55">
+      <table>
+        <tr><th>Metric</th><th class="n">Measured</th></tr>
+        <tr><td>Buffer cache hit ratio</td><td class="n">100.000%</td></tr>
+        <tr><td>Inventory HOT updates</td><td class="n">100% (391,034 / 391,034)</td></tr>
+        <tr><td>Deadlocks / rollbacks</td><td class="n">0 / 0</td></tr>
+        <tr><td><code>wal_buffers_full</code></td><td class="n">0 (was 3,426)</td></tr>
+        <tr><td>Checkpoints in the 30 s window</td><td class="n">0</td></tr>
+        <tr><td>CPU / memory</td><td class="n">8.2 cores / 3,138 MiB</td></tr>
+        <tr><td>Wait events</td><td class="n">WALWrite · WALInsert</td></tr>
+      </table>
+      <div class="note" style="margin-top:6mm">
+        <strong>The lever I did not pull:</strong> <code>synchronous_commit=off</code> reaches ~17k tps
+        but can lose ~0.5 s of commits on an OS crash. Documented as a policy trade-off, not enabled.
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Physical tuning</span><span class="num">10 / 14</span></div>
+</section>
+
+<!-- 11 · neo4j -->
+<section class="slide">
+  <div class="kicker">10 · Neo4j</div>
+  <h2>The graph earns its place on two-hop recommendations</h2>
+  <div class="body">
+    <div class="col col-35" style="display:flex; align-items:center">
+      <figure style="width:100%">
+        <img src="diagrams/graph.svg" style="height:112mm; width:auto; max-width:100%">
+        <figcaption>130,109 nodes · 216,597 edges · 20k orders</figcaption>
+      </figure>
+    </div>
+    <div class="col col-65">
+      <ul class="bullets tight">
+        <li><strong>Native model</strong> — Customer, Order, Product, Category; <code>BOUGHT_WITH</code> derived from co-occurrence in ≥ 2 orders, stored both ways with a weight.</li>
+        <li><strong>Seven queries</strong> — weighted one-hop, two-hop excluding direct neighbours, <code>CHILD_OF*1..3</code>, <code>shortestPath</code>, revenue by category, weighted degree, repeat-buyer spend.</li>
+        <li><strong>The optimisation</strong> — <code>strength</code> and <code>degree</code> precomputed off the request path and indexed, so the seed lookup is O(1) instead of O(E).</li>
+      </ul>
+      <table style="margin-top:5mm">
+        <tr><th>Query</th><th class="n">Before dbHits / rows</th><th class="n">After</th><th class="n">Gain</th></tr>
+        <tr><td>Q1 one-hop neighbourhood</td><td class="n">135,047 / 10</td><td class="n">78 / 10</td><td class="n win">1,731×</td></tr>
+        <tr><td>Q2 two-hop recommendation</td><td class="n">135,732 / 2</td><td class="n">5,831 / 2</td><td class="n win">23×</td></tr>
+        <tr><td>Q4 shortest path</td><td class="n">113 / 1</td><td class="n">140 / 1</td><td class="n">already cheap</td></tr>
+      </table>
+      <div class="note" style="margin-top:5mm">
+        <strong>Bug found by measurement:</strong> Cypher sorts nulls first in <code>DESC</code>, so the
+        seed lookup picked an isolated product and returned zero rows. <code>WHERE p.strength IS NOT NULL</code>
+        fixed it and let the index serve the lookup.
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Graph database</span><span class="num">11 / 14</span></div>
+</section>
+
+<!-- 12 · citus -->
+<section class="slide">
+  <div class="kicker">11 · Citus</div>
+  <h2>Distribution is a schema decision, not a switch</h2>
+  <div class="body">
+    <div class="col col-45" style="display:flex; flex-direction:column; justify-content:center">
+      <figure style="width:100%">
+        <img src="diagrams/citus.svg" style="width:100%; height:auto">
+        <figcaption>Figure 6 — <code>orders</code> distributed by <code>customer_id</code> into 12 shards; <code>customer</code> is a reference table.</figcaption>
+      </figure>
+      <ul class="bullets tight" style="margin-top:6mm">
+        <li><strong>Primary key changes</strong> to <code>(customer_id, order_id)</code> — Citus requires the distribution column in every unique constraint.</li>
+        <li><strong>12 shards, not the default 32</strong> — 4 per worker instead of ~11 tasks each; revenue went 86.5 → 54.8 ms.</li>
+      </ul>
+    </div>
+    <div class="col col-55">
+      <table>
+        <tr><th>Query (1M orders)</th><th class="n">Single node</th><th class="n">12 shards</th><th class="n">Gain</th></tr>
+        <tr><td>Revenue by customer, Q1 2025</td><td class="n">97.209 ms</td><td class="n">54.843 ms</td><td class="n win">1.77×</td></tr>
+        <tr><td>Full-scan count + revenue</td><td class="n">74.010 ms</td><td class="n">49.504 ms</td><td class="n win">1.49×</td></tr>
+      </table>
+      <div class="note" style="margin-top:7mm">
+        <strong>Honest caveat:</strong> all three workers share the same 12 cores and the same
+        24 MB/s virtual disk. Distribution adds <em>capacity</em> — more buffer pools, more
+        connections, a path to separate hosts — not free single-query latency.
+        This is a single-host cluster; the deck does not claim linear scale-out.
+      </div>
+      <ul class="bullets tight" style="margin-top:6mm">
+        <li><strong>Export boundary</strong> — <code>order_id ≤ 1,000,000</code>, so stress rows do not make the distributed side look better.</li>
+        <li><strong>Not the system of record</strong> — Citus is an analytical copy, so there are no distributed checkout transactions.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Distribution study</span><span class="num">12 / 14</span></div>
+</section>
+
+<!-- 13 · limits -->
+<section class="slide">
+  <div class="kicker">12 · Reflection</div>
+  <h2>What I would change — and what I would keep</h2>
+  <div class="body">
+    <div class="col">
+      <h3 style="font-size:11pt;color:#b91c1c;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4mm">Change</h3>
+      <ul class="bullets tight">
+        <li><strong>Separate the WAL device.</strong> The disk is the ceiling; its own NVMe would move the knee further than any schema change.</li>
+        <li><strong>Longer, repeated runs.</strong> Three 5-minute runs with confidence intervals instead of one 60 s run.</li>
+        <li><strong>Partition by month at 100M rows</strong>, with BRIN on <code>ordered_at</code> and per-partition vacuum.</li>
+        <li><strong>Per-child payment keys.</strong> Inheritance does not propagate the parent primary key.</li>
+        <li><strong>RLS on <code>customer</code> from day one</strong> — added late, after the audit.</li>
+        <li><strong>Pooler + trusted GUC setter</strong>, so the trust boundary is in the deployment, not just the document.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3 style="font-size:11pt;color:#15803d;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4mm">Keep</h3>
+      <ul class="bullets tight">
+        <li><strong>Safe by construction.</strong> The conditional UPDATE fuses check and lock; the <code>product_id</code> order removes the deadlock cycle.</li>
+        <li><strong>Derived projections, no dual writes.</strong> The graph and the Citus copy can always be rebuilt.</li>
+        <li><strong>Single writer for <code>orders.total</code></strong>, with a recompute function for audit.</li>
+        <li><strong>Constraint-first schema</strong> — the rules are enforced even when the application is wrong.</li>
+        <li><strong>Evidence per number.</strong> Every claim maps to a file in <code>perf/results/</code> or <code>nosql/</code>.</li>
+      </ul>
+      <div class="note" style="margin-top:6mm">
+        <strong>Biggest weakness:</strong> one laptop, one 24 MB/s virtual disk, no replication.
+        The numbers are honest for that environment, not a production capacity plan.
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Limits &amp; next steps</span><span class="num">13 / 14</span></div>
+</section>
+
+<!-- 14 · demo -->
+<section class="slide">
+  <div class="kicker">13 · Live demo</div>
+  <h2>Five minutes, five proofs</h2>
+  <div class="body">
+    <div class="col col-60">
+      <ul class="bullets">
+        <li><strong>1 · The critical section.</strong> <code>sql/02_logic.sql</code>: the conditional UPDATE and the <code>product_id</code> ordering.</li>
+        <li><strong>2 · Oversell proof.</strong> Two clients, stock 1: naive sells 2, fixed rejects the second.</li>
+        <li><strong>3 · Smoke test.</strong> Counts, a real checkout, audit rows, inheritance, RLS as customer 42, the invoker view.</li>
+        <li><strong>4 · EXPLAIN pair.</strong> Q1 or Q3: seq scan → index scan, with the measured times.</li>
+        <li><strong>5 · Graph and Citus.</strong> Q2 <code>PROFILE</code> dbHits, then the two Citus result files side by side.</li>
+      </ul>
+      <div class="note" style="margin-top:6mm">
+        <strong>Reproduce:</strong> <code>docker compose down -v</code> → <code>scripts/load.ps1</code> →
+        <code>perf.ps1</code> → <code>concurrency.ps1</code> → <code>stress.ps1</code> →
+        <code>metrics.ps1</code> → <code>neo4j.ps1</code> → <code>citus.ps1</code>.
+      </div>
+    </div>
+    <div class="col col-40">
+      <div class="bigstat" style="flex-direction:column; gap:6mm">
+        <div><span class="stat">12,737</span><span class="stat-label">durable tps · 60 s</span></div>
+        <div><span class="stat">164× · 2.75× · 190×</span><span class="stat-label">the three studied queries</span></div>
+        <div><span class="stat">1,731×</span><span class="stat-label">fewer graph dbHits</span></div>
+        <div><span class="stat">1.77×</span><span class="stat-label">distributed revenue query</span></div>
+      </div>
+      <div style="margin-top:8mm;font-size:9pt;color:#64748b;line-height:1.5">
+        Full question bank: <strong>DEFENSE-QA.pdf</strong> · 187 questions, ten traps, a numbers cheat sheet.<br><br>
+        Report: <strong>REPORT.pdf</strong> · 16 pages, diagrams embedded.
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Demo &amp; close</span><span class="num">14 / 14</span></div>
+</section>
+
+</body>
+</html>

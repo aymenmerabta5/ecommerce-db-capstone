@@ -1,0 +1,6 @@
+﻿=== checkout scaling: 60 s per point, 1M order table ===
+clients  tps        latency_ms  failed
+10       4630.584273 2.160       0
+25       9491.664842 2.634       0
+50       8522.760228 5.867       0
+100      9399.173684 10.639      0
