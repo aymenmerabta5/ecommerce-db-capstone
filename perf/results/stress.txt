@@ -1,0 +1,24 @@
+﻿=== sustained checkout throughput: 50 clients, 60 s, synchronous_commit=on ===
+50 clients, 8 threads, one 60 s run; progress every 10 s
+
+pgbench (17.12 (Debian 17.12-1.pgdg13+1))
+progress: 10.0 s, 11783.6 tps, lat 4.201 ms stddev 2.204, 0 failed
+progress: 20.0 s, 12846.9 tps, lat 3.863 ms stddev 1.720, 0 failed
+progress: 30.0 s, 13766.3 tps, lat 3.602 ms stddev 1.508, 0 failed
+progress: 40.0 s, 12621.8 tps, lat 3.926 ms stddev 1.797, 0 failed
+progress: 50.0 s, 13752.4 tps, lat 3.603 ms stddev 1.448, 0 failed
+progress: 60.0 s, 11684.6 tps, lat 4.241 ms stddev 2.212, 0 failed
+transaction type: /perf/checkout_pgbench.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 1
+duration: 60 s
+number of transactions actually processed: 764605
+number of failed transactions: 0 (0.000%)
+latency average = 3.891 ms
+latency stddev = 1.849 ms
+initial connection time = 36.652 ms
+tps = 12737.323131 (without initial connection time)
+

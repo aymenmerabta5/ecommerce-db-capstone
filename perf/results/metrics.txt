@@ -1,0 +1,128 @@
+﻿
+=== controlled 30 s checkout window: 50 clients, 8 threads, statistics reset first ===
+--- wait sample 1 ---
+ wait_event_type | wait_event | backends 
+-----------------+------------+----------
+ LWLock          | WALWrite   |       30
+                 |            |        6
+ LWLock          | WALInsert  |        4
+(3 rows)
+
+--- wait sample 2 ---
+ wait_event_type |  wait_event   | backends 
+-----------------+---------------+----------
+ LWLock          | WALWrite      |       30
+                 |               |        6
+ LWLock          | BufferContent |        3
+ Client          | ClientRead    |        2
+ LWLock          | WALInsert     |        2
+(5 rows)
+
+--- wait sample 3 ---
+ wait_event_type | wait_event | backends 
+-----------------+------------+----------
+ LWLock          | WALWrite   |       22
+ Client          | ClientRead |       12
+                 |            |       11
+ LWLock          | WALInsert  |        1
+(4 rows)
+
+--- pgbench summary ---
+number of transactions actually processed: 391034
+number of failed transactions: 0 (0.000%)
+latency average = 3.836 ms
+tps = 13035.156226 (without initial connection time)
+--- latency percentiles, per transaction (ms) ---
+p50=3.579 p95=6.359 p99=8.871 p99.9=14.610 max=63.600 n=391034
+--- resource utilization ---
+cpu_util_pct=68.4 (12 vCPU visible)
+memory_current=3138 MiB
+
+=== cumulative dashboard for the same window ===
+Pager usage is off.
+--- 1. database counters and cache hit ratio (this run) ---
+  datname  | xact_commit | xact_rollback | deadlocks | blks_read | blks_hit | cache_hit_pct | read_ms | write_ms 
+-----------+-------------+---------------+-----------+-----------+----------+---------------+---------+----------
+ ecommerce |      391114 |             0 |         0 |        11 | 22012907 |       100.000 |     0.3 |    305.2
+(1 row)
+
+--- 2. per-table cache hit ratio (top 8 by I/O) ---
+     relname      | heap_blks_read | heap_blks_hit | heap_hit_pct | idx_blks_read | idx_blks_hit | idx_hit_pct 
+------------------+----------------+---------------+--------------+---------------+--------------+-------------
+ card_payment     |              0 |             0 |              |               |              |            
+ bank_transfer    |              0 |             0 |              |               |              |            
+ payment          |              0 |             0 |              |             0 |            0 |            
+ mv_product_sales |              0 |             0 |              |             0 |            0 |            
+ product          |              0 |       2737238 |      100.000 |             0 |      2346304 |     100.000
+ customer         |              0 |       1708044 |      100.000 |             0 |      2099178 |     100.000
+ stock_movement   |              0 |       1198983 |      100.000 |             0 |       686446 |     100.000
+ inventory        |              0 |       1962407 |      100.000 |             0 |      1173153 |     100.000
+(8 rows)
+
+--- 3. top statements by total time (query targeting) ---
+ calls  | rows | total_ms | mean_ms | cache_hit_pct | rows_per_call |                                           query                                            
+--------+------+----------+---------+---------------+---------------+--------------------------------------------------------------------------------------------
+ 391034 |    0 | 350238.7 |   0.896 |        100.00 |           0.0 | CALL shop.sp_place_order($1::bigint, jsonb_build_array(jsonb_build_object($2, $3, $4, $5))
+      3 |   12 |      1.7 |   0.572 |        100.00 |           4.0 | SELECT wait_event_type, wait_event, count(*) AS backends FROM pg_stat_activity WHERE backe
+      1 |    8 |      0.3 |   0.328 |        100.00 |           8.0 | SELECT relname, heap_blks_read, heap_blks_hit, round($1 * heap_blks_hit / nullif(heap_blks
+      1 |    1 |      0.2 |   0.157 |               |           1.0 | SELECT pg_stat_statements_reset()
+      4 |    4 |      0.1 |   0.020 |               |           1.0 | SELECT pg_stat_reset_shared($1)
+      1 |    1 |      0.1 |   0.071 |        100.00 |           1.0 | SELECT datname, xact_commit, xact_rollback, deadlocks, blks_read, blks_hit, round($1 * blk
+      1 |    1 |      0.0 |   0.050 |               |           1.0 | SELECT pg_stat_reset()
+(7 rows)
+
+--- 4. HOT update ratio and dead tuples (write amplification) ---
+  relname  | n_tup_upd | n_tup_hot_upd | hot_pct | n_dead_tup | n_live_tup |        last_autovacuum        
+-----------+-----------+---------------+---------+------------+------------+-------------------------------
+ inventory |    391034 |        391034 |   100.0 |      38104 |     100000 | 2026-11-27 16:48:37.237644+00
+(1 row)
+
+--- 5. WAL and checkpoints (this run) ---
+ wal_records | wal_fpi |  wal   | wal_buffers_full | wal_write_ms | wal_sync_ms 
+-------------+---------+--------+------------------+--------------+-------------
+     4925378 |    4281 | 343 MB |                0 |          0.0 |         0.0
+(1 row)
+
+ num_timed | num_requested | buffers_written | write_ms | sync_ms 
+-----------+---------------+-----------------+----------+---------
+         0 |             0 |               0 |      0.0 |     0.0
+(1 row)
+
+--- 6. disk I/O by backend (top 6 by write time) ---
+    backend_type     |    object     | reads | writes | write_ms | fsyncs | fsync_ms 
+---------------------+---------------+-------+--------+----------+--------+----------
+ walsender           | relation      |     0 |      0 |      0.0 |      0 |      0.0
+ background worker   | relation      |     0 |      0 |      0.0 |      0 |      0.0
+ background worker   | temp relation |     0 |      0 |      0.0 |        |         
+ background writer   | relation      |       |      0 |      0.0 |      0 |      0.0
+ autovacuum launcher | relation      |     0 |      0 |      0.0 |      0 |      0.0
+ walsender           | temp relation |     0 |      0 |      0.0 |        |         
+(6 rows)
+
+--- 7. unused indexes (write cost with no read benefit) ---
+     relname      |    indexrelname     | idx_scan |  size   
+------------------+---------------------+----------+---------
+ order_item       | order_item_pkey     |        0 | 126 MB
+ review           | review_once_uk      |        0 | 11 MB
+ stock_movement   | stock_movement_pkey |        0 | 8600 kB
+ review           | review_pkey         |        0 | 6600 kB
+ product          | product_sku_uk      |        0 | 3104 kB
+ mv_product_sales | mv_product_sales_uk |        0 | 2184 kB
+ customer         | customer_email_uk   |        0 | 736 kB
+ category         | category_name_uk    |        0 | 16 kB
+(8 rows)
+
+--- 8. largest tables ---
+     relname      | total  
+------------------+--------
+ orders           | 295 MB
+ order_item       | 292 MB
+ review           | 49 MB
+ stock_movement   | 35 MB
+ product          | 26 MB
+ inventory        | 14 MB
+ card_payment     | 13 MB
+ mv_product_sales | 13 MB
+(8 rows)
+
+

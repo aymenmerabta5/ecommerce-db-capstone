@@ -1,0 +1,75 @@
+﻿=== AFTER (B-tree + GIN) ===
+
+--- /perf/q1.sql ---
+Q1 - a customer order history (customer 4242, since 2025-01-01)
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..23.26 rows=20 width=30) (actual time=0.082..0.365 rows=20 loops=1)
+   Buffers: shared hit=23 read=3
+   I/O Timings: shared read=0.029
+   ->  Index Scan using idx_orders_customer_date on orders  (cost=0.42..57.52 rows=50 width=30) (actual time=0.081..0.362 rows=20 loops=1)
+         Index Cond: ((customer_id = 4242) AND (ordered_at >= '2025-01-01 00:00:00+00'::timestamp with time zone))
+         Buffers: shared hit=23 read=3
+         I/O Timings: shared read=0.029
+ Planning:
+   Buffers: shared hit=128 read=1
+   I/O Timings: shared read=0.023
+ Planning Time: 0.612 ms
+ Execution Time: 0.404 ms
+(12 rows)
+
+
+--- /perf/q2.sql ---
+Q2 - products tagged collectible AND kitchen (array containment)
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1108.91..1109.03 rows=50 width=39) (actual time=7.081..7.086 rows=50 loops=1)
+   Buffers: shared hit=2513
+   ->  Sort  (cost=1108.91..1111.96 rows=1220 width=39) (actual time=7.079..7.082 rows=50 loops=1)
+         Sort Key: price DESC
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=2513
+         ->  Bitmap Heap Scan on product  (cost=17.99..1068.38 rows=1220 width=39) (actual time=1.325..6.562 rows=2500 loops=1)
+               Recheck Cond: (tags @> '{collectible,kitchen}'::text[])
+               Heap Blocks: exact=2500
+               Buffers: shared hit=2510
+               ->  Bitmap Index Scan on idx_product_tags  (cost=0.00..17.68 rows=1220 width=0) (actual time=1.103..1.103 rows=2500 loops=1)
+                     Index Cond: (tags @> '{collectible,kitchen}'::text[])
+                     Buffers: shared hit=10
+ Planning:
+   Buffers: shared hit=201 read=1
+   I/O Timings: shared read=0.023
+ Planning Time: 0.800 ms
+ Execution Time: 7.195 ms
+(18 rows)
+
+
+--- /perf/q3.sql ---
+Q3 - sales history of product 4242 (3M-line table, no FK index)
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1350.41..1350.46 rows=20 width=26) (actual time=0.441..0.442 rows=8 loops=1)
+   Buffers: shared hit=36 read=3
+   I/O Timings: shared read=0.024
+   ->  Sort  (cost=1350.41..1351.32 rows=361 width=26) (actual time=0.439..0.441 rows=8 loops=1)
+         Sort Key: o.ordered_at DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=36 read=3
+         I/O Timings: shared read=0.024
+         ->  Nested Loop  (cost=0.85..1340.81 rows=361 width=26) (actual time=0.114..0.411 rows=8 loops=1)
+               Buffers: shared hit=33 read=3
+               I/O Timings: shared read=0.024
+               ->  Index Scan using idx_order_item_product on order_item oi  (cost=0.43..401.16 rows=361 width=18) (actual time=0.046..0.048 rows=8 loops=1)
+                     Index Cond: (product_id = 4242)
+                     Buffers: shared hit=1 read=3
+                     I/O Timings: shared read=0.024
+               ->  Index Scan using orders_pkey on orders o  (cost=0.42..2.60 rows=1 width=16) (actual time=0.045..0.045 rows=1 loops=8)
+                     Index Cond: (order_id = oi.order_id)
+                     Buffers: shared hit=32
+ Planning:
+   Buffers: shared hit=261 read=1
+   I/O Timings: shared read=0.031
+ Planning Time: 1.032 ms
+ Execution Time: 0.500 ms
+(23 rows)
+
