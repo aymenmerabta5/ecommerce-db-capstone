@@ -9,3 +9,8 @@ node_modules/
 Thumbs.db
 desktop.ini
 *.swp
+defense-qa.*
+NEO4J-WALKTHROUGH.md
+test*
+SYNC-STRATEGY.md
+relay.*
