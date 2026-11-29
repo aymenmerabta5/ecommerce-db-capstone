@@ -1,0 +1,65 @@
+erDiagram
+    CUSTOMER ||--o{ ORDERS : places
+    CUSTOMER ||--o{ REVIEW : writes
+    CATEGORY ||--o{ PRODUCT : classifies
+    CATEGORY ||--o{ CATEGORY : parent_of
+    PRODUCT ||--|| INVENTORY : stocks
+    PRODUCT ||--o{ ORDER_ITEM : "sold as"
+    PRODUCT ||--o{ REVIEW : receives
+    ORDERS ||--|{ ORDER_ITEM : contains
+    ORDERS ||--o{ PAYMENT : settled_by
+    PAYMENT ||--|| CARD_PAYMENT : subtype
+    PAYMENT ||--|| BANK_TRANSFER : subtype
+    PRODUCT ||--o{ STOCK_MOVEMENT : audits
+
+    CUSTOMER {
+        bigint customer_id PK
+        text email UK
+        address_t ship_address
+    }
+    CATEGORY {
+        int category_id PK
+        int parent_id FK
+    }
+    PRODUCT {
+        int product_id PK
+        int category_id FK
+        text_array tags
+    }
+    INVENTORY {
+        int product_id PK
+        int qty_on_hand
+    }
+    ORDERS {
+        bigint order_id PK
+        bigint customer_id FK
+        numeric total
+    }
+    ORDER_ITEM {
+        bigint order_id PK
+        int product_id PK
+        int qty
+    }
+    REVIEW {
+        bigint review_id PK
+        int product_id FK
+        smallint rating
+    }
+    PAYMENT {
+        bigint payment_id PK
+        bigint order_id FK
+        numeric amount
+    }
+    CARD_PAYMENT {
+        char4 card_last4
+        text brand
+    }
+    BANK_TRANSFER {
+        text iban
+        text bank_name
+    }
+    STOCK_MOVEMENT {
+        bigint movement_id PK
+        int product_id FK
+        int delta
+    }

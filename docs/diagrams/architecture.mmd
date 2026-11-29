@@ -1,0 +1,5 @@
+flowchart LR
+    C["psql · pgbench<br/>cypher-shell"] -->|"SQL"| PG["PostgreSQL 17.12<br/>shop schema · RLS"]
+    PG -->|"change_log"| S["sync relay<br/>Bun · TypeScript"]
+    S -->|"MERGE"| NEO["Neo4j 2026.10.2<br/>130,109 nodes<br/>216,597 edges"]
+    PG -.->|"1M rows"| CIT["Citus 14.2<br/>coordinator + 3 workers"]

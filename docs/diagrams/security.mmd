@@ -1,0 +1,7 @@
+flowchart TB
+    U["app.customer_id = 42"] --> R["app_read / app_write"]
+    R --> O["orders<br/>RLS: customer_id = GUC"]
+    R --> OI["order_item<br/>RLS: EXISTS order"]
+    R --> V["v_order_summary<br/>security_invoker"]
+    R -.->|"no grant"| PAY["payment · card_payment<br/>bank_transfer"]
+    A["admin"] --> ALL["all objects<br/>BYPASSRLS"]

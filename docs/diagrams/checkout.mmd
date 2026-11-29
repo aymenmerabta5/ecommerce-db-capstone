@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant P as sp_place_order
+    participant D as tables
+
+    C->>P: CALL(customer_id, items)
+    P->>D: validate customer, price items<br/>ORDER BY product_id
+    P->>D: INSERT order (paid, total)
+    P->>P: set_config('app.order_id', id)
+    loop each product, ORDER BY product_id
+        P->>D: UPDATE stock WHERE qty >= n
+        D-->>P: trigger writes stock_movement
+        alt 0 rows updated
+            P-->>C: insufficient stock · ROLLBACK
+        end
+    end
+    P->>D: INSERT lines (one unnest)
+    P-->>C: order_id · COMMIT
