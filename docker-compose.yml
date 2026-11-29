@@ -1,0 +1,278 @@
+name: ecommerce-capstone
+
+# ---------------------------------------------------------------------------
+# Polyglot Persistence Capstone - e-commerce domain
+#
+#   postgres   : the object-relational core (component A) + tuning study (C)
+#   neo4j      : the co-purchase / category graph (component B)
+#   sync       : incremental Postgres -> Neo4j projection (no CSV in steady state)
+#   citus-*    : optional distribution bonus (profile: citus)
+#
+# Host port 5433 is used because a local PostgreSQL already listens on 5432.
+# ---------------------------------------------------------------------------
+
+services:
+  postgres:
+    image: postgres:17.12
+    container_name: ecom-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ecommerce
+      TZ: UTC
+    ports:
+      - "${PG_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/sql:ro
+      - ./perf:/perf:ro
+      - ./data:/data
+    command:
+      - postgres
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - effective_cache_size=6GB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - max_connections=200
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - track_io_timing=on
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - min_wal_size=1GB
+      - -c
+      - wal_buffers=64MB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - wal_compression=zstd
+      - -c
+      - commit_delay=500
+      - -c
+      - commit_siblings=5
+      - -c
+      - jit=off
+      - -c
+      - log_min_duration_statement=2000ms
+    shm_size: 2gb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:2026.10.2-community
+    container_name: ecom-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-capstone123}
+      NEO4J_server_memory_heap_initial__size: 1G
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 1G
+      NEO4J_dbms_security_auth__minimum__password__length: 8
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4jdata:/data
+      - ./nosql:/nosql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p ${NEO4J_PASSWORD:-capstone123} 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Incremental projection. On first start it waits for the shop schema and a
+  # non-empty orders table, builds the graph from Postgres (no CSV), then tails
+  # sync.change_log and applies deltas to Neo4j. One writer at a time is
+  # enforced with a Postgres advisory lock.
+  # ---------------------------------------------------------------------------
+  sync:
+    build: ./sync
+    container_name: ecom-sync
+    environment:
+      PG_URL: postgres://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/ecommerce
+      NEO4J_URL: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-capstone123}
+      BOOTSTRAP_ORDER_CUTOFF: "20000"
+      BOOTSTRAP_REVIEW_CUTOFF: "20000"
+      AGGREGATE_REFRESH_MS: "300000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # -------------------------------------------------------------------------
+  # Optional bonus: Citus coordinator + 3 workers.
+  #   docker compose --profile citus up -d
+  # Coordinator is exposed on ${CITUS_PORT:-5434}; workers stay internal.
+  # -------------------------------------------------------------------------
+  citus-coordinator:
+    image: citusdata/citus:14.2-pg17
+    container_name: ecom-citus-coordinator
+    profiles: ["citus"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ecommerce
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: UTC
+    ports:
+      - "${CITUS_PORT:-5434}:5432"
+    volumes:
+      - citus_coord:/var/lib/postgresql/data
+      - ./sql/citus:/sql:ro
+      - ./data:/data
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=citus,pg_stat_statements
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - effective_cache_size=3GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_connections=100
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+    shm_size: 1gb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  citus-worker-1:
+    image: citusdata/citus:14.2-pg17
+    container_name: ecom-citus-worker-1
+    profiles: ["citus"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ecommerce
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: UTC
+    volumes:
+      - citus_w1:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=citus,pg_stat_statements
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - max_connections=100
+      - -c
+      - jit=off
+    shm_size: 512mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  citus-worker-2:
+    image: citusdata/citus:14.2-pg17
+    container_name: ecom-citus-worker-2
+    profiles: ["citus"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ecommerce
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: UTC
+    volumes:
+      - citus_w2:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=citus,pg_stat_statements
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - max_connections=100
+      - -c
+      - jit=off
+    shm_size: 512mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  citus-worker-3:
+    image: citusdata/citus:14.2-pg17
+    container_name: ecom-citus-worker-3
+    profiles: ["citus"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ecommerce
+      POSTGRES_HOST_AUTH_METHOD: trust
+      TZ: UTC
+    volumes:
+      - citus_w3:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=citus,pg_stat_statements
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - max_connections=100
+      - -c
+      - jit=off
+    shm_size: 512mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  neo4jdata:
+  citus_coord:
+  citus_w1:
+  citus_w2:
+  citus_w3:
