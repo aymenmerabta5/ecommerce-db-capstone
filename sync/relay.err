@@ -1,0 +1,179 @@
+301 |         fieldType = reader.string(1);
+302 |     }
+303 |     const messageValue = fields.M;
+304 |     const message = name === 'notice'
+305 |         ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue)
+306 |         : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name);
+                               ^
+error: terminating connection due to administrator command
+     length: 116,
+   severity: "FATAL",
+     detail: undefined,
+       hint: undefined,
+   position: undefined,
+ internalPosition: undefined,
+ internalQuery: undefined,
+      where: undefined,
+     schema: undefined,
+      table: undefined,
+   dataType: undefined,
+ constraint: undefined,
+       file: "postgres.c",
+    routine: "ProcessInterrupts",
+     client: Client {
+  _events: [Object ...],
+  _eventsCount: 1,
+  [Symbol(shapeMode)]: false,
+  _maxListeners: undefined,
+  [Symbol(kCapture)]: false,
+  connectionParameters: [Object ...],
+  user: "postgres",
+  database: "ecommerce",
+  port: 5433,
+  host: "localhost",
+  password: "postgres",
+  replication: undefined,
+  _Promise: [Function: Promise],
+  _types: [Object ...],
+  _ending: true,
+  _ended: false,
+  _connecting: false,
+  _connected: true,
+  _connectionError: false,
+  _queryable: false,
+  _activeQuery: null,
+  _txStatus: "I",
+  enableChannelBinding: false,
+  scramMaxIterations: 100000,
+  connection: [Object ...],
+  _queryQueue: [],
+  _sentQueryQueue: [],
+  pipeline: false,
+  binary: false,
+  processID: 16165,
+  secretKey: 349078875,
+  ssl: false,
+  sslNegotiation: "postgres",
+  _connectionTimeoutMillis: 0,
+  _connectionCallback: null,
+  saslSession: null,
+  release: [Function],
+  readyForQuery: true,
+  hasExecuted: true,
+  _poolUseCount: 97,
+  activeQuery: [Getter/Setter],
+  _getActiveQuery: [Function: _getActiveQuery],
+  _errorAllQueries: [Function: _errorAllQueries],
+  _connect: [Function: _connect],
+  connect: [Function: connect],
+  _attachListeners: [Function: _attachListeners],
+  _getPassword: [Function: _getPassword],
+  _handleAuthCleartextPassword: [Function: _handleAuthCleartextPassword],
+  _handleAuthMD5Password: [Function: _handleAuthMD5Password],
+  _handleAuthSASL: [Function: _handleAuthSASL],
+  _handleAuthSASLContinue: [AsyncFunction: _handleAuthSASLContinue],
+  _handleAuthSASLFinal: [Function: _handleAuthSASLFinal],
+  _handleBackendKeyData: [Function: _handleBackendKeyData],
+  _handleReadyForQuery: [Function: _handleReadyForQuery],
+  _handleErrorWhileConnecting: [Function: _handleErrorWhileConnecting],
+  _handleErrorEvent: [Function: _handleErrorEvent],
+  _handleErrorMessage: [Function: _handleErrorMessage],
+  _handleRowDescription: [Function: _handleRowDescription],
+  _handleDataRow: [Function: _handleDataRow],
+  _handlePortalSuspended: [Function: _handlePortalSuspended],
+  _handleEmptyQuery: [Function: _handleEmptyQuery],
+  _handleCommandComplete: [Function: _handleCommandComplete],
+  _handleParseComplete: [Function: _handleParseComplete],
+  _handleCopyInResponse: [Function: _handleCopyInResponse],
+  _handleCopyData: [Function: _handleCopyData],
+  _handleNotification: [Function: _handleNotification],
+  _handleNotice: [Function: _handleNotice],
+  getStartupConf: [Function: getStartupConf],
+  cancel: [Function: cancel],
+  setTypeParser: [Function: setTypeParser],
+  getTypeParser: [Function: getTypeParser],
+  escapeIdentifier: [Function: escapeIdentifier],
+  escapeLiteral: [Function: escapeLiteral],
+  _pulseQueryQueue: [Function: _pulseQueryQueue],
+  _pulsePipelinedQueryQueue: [Function: _pulsePipelinedQueryQueue],
+  query: [Function: query],
+  ref: [Function: ref],
+  unref: [Function: unref],
+  getTransactionStatus: [Function: getTransactionStatus],
+  end: [Function: end],
+  queryQueue: [Getter],
+  setMaxListeners: [Function: setMaxListeners],
+  getMaxListeners: [Function: getMaxListeners],
+  emit: [Function: emit],
+  addListener: [Function: addListener],
+  on: [Function: addListener],
+  prependListener: [Function: prependListener],
+  once: [Function: once],
+  prependOnceListener: [Function: prependOnceListener],
+  removeListener: [Function: removeListener],
+  off: [Function: removeListener],
+  removeAllListeners: [Function: removeAllListeners],
+  listeners: [Function: listeners],
+  rawListeners: [Function: rawListeners],
+  listenerCount: [Function: listenerCount],
+  eventNames: [Function: eventNames],
+},
+       code: "57P01"
+
+      at parseErrorMessage (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:306:26)
+      at handlePacket (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:143:27)
+      at parse (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:37:38)
+      at emit (node:events:100:22)
+      at addChunk (internal:streams/readable:267:47)
+      at readableAddChunkPushByteMode (internal:streams/readable:245:18)
+      at pushDataToSocket (node:net:360:21)
+      at data (node:net:863:74)
+301 |         fieldType = reader.string(1);
+302 |     }
+303 |     const messageValue = fields.M;
+304 |     const message = name === 'notice'
+305 |         ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue)
+306 |         : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name);
+                               ^
+error: terminating connection due to administrator command
+     length: 116,
+   severity: "FATAL",
+     detail: undefined,
+       hint: undefined,
+   position: undefined,
+ internalPosition: undefined,
+ internalQuery: undefined,
+      where: undefined,
+     schema: undefined,
+      table: undefined,
+   dataType: undefined,
+ constraint: undefined,
+       file: "postgres.c",
+    routine: "ProcessInterrupts",
+       code: "57P01"
+
+      at parseErrorMessage (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:306:26)
+      at handlePacket (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:143:27)
+      at parse (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg-protocol\dist\parser.js:37:38)
+      at emit (node:events:100:22)
+      at addChunk (internal:streams/readable:267:47)
+      at readableAddChunkPushByteMode (internal:streams/readable:245:18)
+      at pushDataToSocket (node:net:360:21)
+      at data (node:net:863:74)
+417 |     if (this._connecting) {
+418 |       return this._handleErrorWhileConnecting(err)
+419 |     }
+420 |     this._queryable = false
+421 |     this._errorAllQueries(err)
+422 |     this.emit('error', err)
+               ^
+error: Connection terminated unexpectedly
+      at emitError (node:events:50:13)
+      at _handleErrorEvent (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg\lib\client.js:422:10)
+      at <anonymous> (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg\lib\client.js:222:16)
+      at emit (node:events:97:22)
+      at <anonymous> (D:\MyWork\Databases\ecommerce-project\sync\node_modules\pg\lib\connection.js:64:12)
+      at emit (node:events:100:22)
+      at emitClose (node:net:2450:12)
+
+Bun v1.4.5 (Windows x64)

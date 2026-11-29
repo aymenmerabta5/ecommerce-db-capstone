@@ -1,0 +1,8 @@
+[sync] change-log schema and triggers are ready
+[sync] Neo4j constraints and indexes are ready
+2026-11-29T20:05:21.024Z [sync] already bootstrapped at seq 4
+2026-11-29T20:05:21.028Z [sync] relay started at seq 4
+2026-11-29T20:05:21.153Z [sync] applied 4 events, watermark=12
+2026-11-29T20:05:31.318Z [sync] applied 4 events, watermark=16
+2026-11-29T20:05:52.500Z [sync] applied 5 events, watermark=21
+2026-11-29T20:06:12.662Z [sync] applied 8 events, watermark=29
