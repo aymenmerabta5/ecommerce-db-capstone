@@ -1,0 +1,66 @@
+﻿label, nodes
+["Product"], 100000
+["Order"], 20000
+["Customer"], 10000
+["Category"], 108
+["SyncState"], 1
+type, edges
+"IN_CATEGORY", 100000
+"CONTAINS", 58203
+"PLACED", 20000
+"REVIEWED", 20000
+"BOUGHT_WITH", 18298
+"CHILD_OF", 96
+name, type, labelsOrTypes, properties, state
+"index_1b9dcc97", "LOOKUP", NULL, NULL, "ONLINE"
+"index_460996c0", "LOOKUP", NULL, NULL, "ONLINE"
+"category_id", "RANGE", ["Category"], ["category_id"], "ONLINE"
+"customer_id", "RANGE", ["Customer"], ["customer_id"], "ONLINE"
+"order_id", "RANGE", ["Order"], ["order_id"], "ONLINE"
+"product_id", "RANGE", ["Product"], ["product_id"], "ONLINE"
+"product_sku", "RANGE", ["Product"], ["sku"], "ONLINE"
+"product_strength", "RANGE", ["Product"], ["strength"], "ONLINE"
+seed_sku, related_sku, bought_together
+"SKU-000002", "SKU-001946", 7.0
+"SKU-000002", "SKU-002054", 5.0
+"SKU-000002", "SKU-001406", 4.0
+"SKU-000002", "SKU-001730", 4.0
+"SKU-000002", "SKU-001838", 4.0
+"SKU-000002", "SKU-000866", 4.0
+"SKU-000002", "SKU-001082", 3.0
+"SKU-000002", "SKU-000974", 3.0
+"SKU-000002", "SKU-000542", 3.0
+"SKU-000002", "SKU-000650", 3.0
+Plan: "PROFILE"
+Statement: "READ_ONLY"
+Version: "25"
+Planner: "COST"
+Runtime: "SLOTTED"
+Time: 75
+DbHits: 78
+Rows: 10
+Memory (Bytes): 1760
+seed_sku, recommended_sku, score, paths
+"SKU-000002", "SKU-001190", 47.0, 6
+"SKU-000002", "SKU-000434", 12.0, 1
+Plan: "PROFILE"
+Statement: "READ_ONLY"
+Version: "25"
+Planner: "COST"
+Runtime: "SLOTTED"
+Time: 130
+DbHits: 5831
+Rows: 2
+Memory (Bytes): 1840
+from_sku, to_sku, hops
+"SKU-000682", "SKU-000466", 2
+Plan: "PROFILE"
+Statement: "READ_ONLY"
+Version: "25"
+Planner: "COST"
+Runtime: "SLOTTED"
+Time: 113
+DbHits: 140
+Rows: 1
+Memory (Bytes): 3472
+

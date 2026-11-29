@@ -1,0 +1,59 @@
+﻿seed_sku, seed_name, related_sku, related_name, bought_together
+"SKU-000002", "Pulse Backpack Lite", "SKU-001946", "Pulse Chair Lite", 7.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-002054", "Atlas Watch Lite", 5.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-001406", "Atlas Chair Lite", 4.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-001730", "Pulse Speaker Lite", 4.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-001838", "Atlas Headset Lite", 4.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-000866", "Pulse Chair Lite", 4.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-001082", "Pulse Backpack Lite", 3.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-000974", "Atlas Watch Lite", 3.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-000542", "Atlas Backpack Lite", 3.0
+"SKU-000002", "Pulse Backpack Lite", "SKU-000650", "Pulse Speaker Lite", 3.0
+seed_sku, recommended_sku, recommended_name, score, paths
+"SKU-000002", "SKU-001190", "Atlas Speaker Lite", 47.0, 6
+"SKU-000002", "SKU-000434", "Pulse Watch Lite", 12.0, 1
+category, products
+"Electronics - Seasonal", 926
+"Electronics - Budget", 926
+"Electronics - Gifts", 926
+"Electronics - Deals", 926
+"Electronics - Clearance", 926
+"Electronics - Premium", 926
+"Electronics - Accessories", 926
+"Electronics - New Arrivals", 926
+from_sku, to_sku, hops, path
+"SKU-000682", "SKU-000466", 2, ["SKU-000682", "SKU-001330", "SKU-000466"]
+category, orders, revenue
+"Automotive - Clearance", 140, 578836.6700000002
+"Automotive - New Arrivals", 124, 511683.9800000001
+"Computers - Clearance", 110, 458325.4399999994
+"Toys & Games - Accessories", 115, 445708.3999999997
+"Beauty & Health - Budget", 123, 431391.9400000001
+"Sports & Outdoors - Seasonal", 110, 418037.2399999999
+"Toys & Games - Premium", 111, 417157.89000000077
+"Beauty & Health - Seasonal", 119, 411726.04999999964
+"Computers - New Arrivals", 117, 411706.76999999967
+"Electronics - Gifts", 117, 403461.31000000006
+sku, name, degree, strength
+"SKU-000002", "Pulse Backpack Lite", 17, 54.0
+"SKU-000589", "Lumen Charger Max", 14, 52.0
+"SKU-000846", "Atlas Chair Pro", 16, 48.0
+"SKU-000712", "Aero Backpack Mini", 14, 48.0
+"SKU-001988", "Vertex Headset Lite", 15, 47.0
+"SKU-001336", "Aero Chair Mini", 14, 47.0
+"SKU-000704", "Aero Watch Lite", 14, 46.0
+"SKU-002102", "Atlas Backpack Lite", 17, 45.0
+"SKU-000355", "Terra Camera Max", 13, 45.0
+"SKU-000286", "Atlas Chair Mini", 14, 45.0
+customer, orders, spend
+"Aya Hamdi", 8, 38151.509999999995
+"Sofiane Khelifi", 8, 33799.15
+"Selma Toumi", 7, 33266.57
+"Meriem Saadi", 10, 31878.130000000005
+"Meriem Saadi", 7, 30820.399999999998
+"Amine Benali", 8, 30758.199999999997
+"Rania Bensalem", 8, 29686.38
+"Hichem Guerroui", 7, 29046.400000000005
+"Walid Boukhalfa", 7, 27380.929999999997
+"Karim Cherif", 7, 27264.129999999997
+
